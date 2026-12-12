@@ -43,6 +43,16 @@ const ESTILOS = {
 };
 const COLORES = ESTILOS[ESTILO_MAPA];
 
+// Color de las barras del navegador del celular (hora arriba y barra de Safari abajo).
+// Safari las pinta con el fondo de la página: se pone el mismo color del mapa para que el mapa
+// se sienta completo de borde a borde (la bienvenida sigue con su verde oscuro).
+export const COLOR_FONDO_MAPA = COLORES.fondo;
+export function pintarBarrasNavegador(color = COLOR_FONDO_MAPA) {
+  document.documentElement.style.background = color;
+  document.body.style.background = color;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+}
+
 // Relieve de la cordillera (modelo de elevación gratuito, sin cuenta)
 const RELIEVE = {
   type: 'raster-dem',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Mapa from './components/Mapa.jsx';
+import Mapa, { pintarBarrasNavegador } from './components/Mapa.jsx';
 import { LUGARES, lugarPorId } from './data/lugares.js';
 import {
   horaAtardecer,
@@ -61,10 +61,17 @@ export default function App() {
     // Apenas se va la bienvenida, pide la ubicación (el navegador pregunta solo la primera vez)
     const pedir = () => !ubicacionActual() && pedirUbicacion();
     window.addEventListener('findea:bienvenida-fin', pedir);
-    if (window.__findeaBienvenidaFin) pedir();
+    // Al terminar la bienvenida, las barras del celular toman el color del mapa
+    const pintarBarras = () => pintarBarrasNavegador();
+    window.addEventListener('findea:bienvenida-fin', pintarBarras);
+    if (window.__findeaBienvenidaFin) {
+      pedir();
+      pintarBarras();
+    }
     return () => {
       quitar();
       window.removeEventListener('findea:bienvenida-fin', pedir);
+      window.removeEventListener('findea:bienvenida-fin', pintarBarras);
     };
   }, []);
 
