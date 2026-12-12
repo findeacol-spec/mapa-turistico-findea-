@@ -287,6 +287,8 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
   const pinHotelRef = useRef(null);
   const grupos = useRef(new Map()); // bolitas de pines agrupados
   const paddingRef = useRef(padding);
+  const seleccionadoRef = useRef(seleccionado);
+  seleccionadoRef.current = seleccionado;
   paddingRef.current = padding;
   const seleccionRef = useRef(seleccionado);
   seleccionRef.current = seleccionado;
@@ -466,7 +468,8 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     m.on('click', () => alClic.current?.(null));
 
     mapa.current = m;
-    const dejarDeSeguir = seguirUbicacion(m);
+    // La primera vez que llega la ubicación, el mapa va hasta donde está la persona (si no está viendo un lugar)
+    const dejarDeSeguir = seguirUbicacion(m, () => (seleccionadoRef.current ? null : paddingSeguro(m, paddingRef.current)));
     if (mapaRef) mapaRef.current = m;
     // Trazos de la ruta caminando
     let paso = -1;
@@ -587,10 +590,29 @@ function ponerMarcadorUsuario(m, p) {
   }
   marcadorUsuario.setLngLat(p).addTo(m);
 }
-// Muestra el punto azul de "estás aquí" cada vez que se conoce la ubicación
-export function seguirUbicacion(m) {
-  ponerMarcadorUsuario(m, ubicacionActual());
-  return alCambiarUbicacion((p) => ponerMarcadorUsuario(m, p));
+// Lleva el mapa hasta la persona: si está cerca de Villavicencio la acerca a su punto;
+// si está lejos (otra ciudad), muestra su punto y Villavicencio juntos.
+function encuadrarUsuario(m, p, padding) {
+  const [lng, lat] = p;
+  const [hlng, hlat] = HOTEL.coords;
+  const km = Math.hypot((lng - hlng) * 111 * Math.cos((lat * Math.PI) / 180), (lat - hlat) * 111);
+  if (km > 600) return; // muy lejos (otro país): no se mueve el mapa del Llano
+  if (km < 25) m.easeTo({ center: p, zoom: 13.5, padding, duration: 1200 });
+  else m.fitBounds(limitesDe([p, HOTEL.coords]), { padding, maxZoom: 12, duration: 1400 });
+}
+// Muestra el punto azul de "estás aquí" cada vez que se conoce la ubicación.
+// La primera vez que llega, lleva el mapa hasta ahí (alEncuadrar da el margen, o null para no moverlo).
+let yaEncuadrado = false;
+export function seguirUbicacion(m, alEncuadrar) {
+  const mostrar = (p) => {
+    ponerMarcadorUsuario(m, p);
+    if (!p || yaEncuadrado) return;
+    yaEncuadrado = true;
+    const padding = alEncuadrar?.();
+    if (padding) encuadrarUsuario(m, p, padding);
+  };
+  mostrar(ubicacionActual());
+  return alCambiarUbicacion(mostrar);
 }
 // Botón "Mi ubicación": pide la ubicación y lleva el mapa hasta ahí
 export async function irAMiUbicacion(m) {
