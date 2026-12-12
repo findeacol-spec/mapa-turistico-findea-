@@ -721,3 +721,7 @@ body, button, input { font-family: var(--sans); }
   bottom: 0; height: calc(var(--abajo) + 56px);
   background: linear-gradient(0deg, rgba(212, 234, 205, 0.96) 0%, rgba(212, 234, 205, 0.55) 45%, rgba(212, 234, 205, 0) 100%);
 }
+/* franjitas sólidas en el borde (Safari de iPhone toma su color para las barras del navegador) */
+.movil__borde { position: fixed; left: 0; right: 0; height: 6px; background-color: #D4EACD; z-index: 2; }
+.movil__borde--arriba { top: 0; }
+.movil__borde--abajo { bottom: 0; }
