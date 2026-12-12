@@ -595,6 +595,8 @@ export function seguirUbicacion(m) {
 // Botón "Mi ubicación": pide la ubicación y lleva el mapa hasta ahí
 export async function irAMiUbicacion(m) {
   const p = await pedirUbicacion();
+  // Si no se pudo, vuelve a mostrar el aviso con los pasos para activarla
+  if (!p) window.dispatchEvent(new Event('findea:ayuda-ubicacion'));
   if (!m || !p) return;
   ponerMarcadorUsuario(m, p);
   m.flyTo({ center: p, zoom: 14, duration: 900 });

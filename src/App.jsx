@@ -11,7 +11,7 @@ import {
   alCambiarUbicacion,
   ubicacionSiYaHayPermiso,
 } from './utils/helpers.js';
-import { CabeceraMovil, BarraCategorias, ControlesMapa, HojaLugares } from './components/Movil.jsx';
+import { CabeceraMovil, BarraCategorias, ControlesMapa, HojaLugares, AvisoUbicacion } from './components/Movil.jsx';
 import FichaLugar from './components/FichaLugar.jsx';
 import { VistaPlanes, VistaGuardados, VistaHotel } from './components/Vistas.jsx';
 import { PanelEscritorio, TarjetaSeleccion, ChipAtardecer } from './components/Escritorio.jsx';
@@ -207,6 +207,7 @@ export default function App() {
           total={LUGARES.length}
         />
         <ControlesMapa mapaRef={mapaRef} />
+        <AvisoUbicacion />
         <HojaLugares
           lugares={lugares.map(info)}
           seleccionado={seleccionado}

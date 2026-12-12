@@ -78,32 +78,95 @@ export function escribirGuardados(ids) {
 // Texto de desde dónde se miden las distancias: "tu ubicación" o "el centro"
 export const textoOrigen = () => (miUbicacion ? 'tu ubicación' : HOTEL.referencia);
 let miUbicacion = null;
+// Estado: 'pendiente' | 'buscando' | 'ok' | 'denegada' (no dio permiso) | 'no-disponible' (sin señal/GPS) | 'sin-soporte'
+let estadoUbicacion = 'pendiente';
+let vigilando = null;
 const escuchas = new Set();
+const escuchasEstado = new Set();
 export const ubicacionActual = () => miUbicacion;
+export const estadoDeUbicacion = () => estadoUbicacion;
 export function alCambiarUbicacion(cb) {
   escuchas.add(cb);
   return () => escuchas.delete(cb);
 }
-// Pide la ubicación al celular (la primera vez el navegador pregunta si la puede usar)
+export function alCambiarEstadoUbicacion(cb) {
+  escuchasEstado.add(cb);
+  return () => escuchasEstado.delete(cb);
+}
+function cambiarEstado(estado) {
+  if (estado === estadoUbicacion) return;
+  estadoUbicacion = estado;
+  escuchasEstado.forEach((cb) => cb(estado));
+}
+// Distancia en metros entre dos puntos [lng, lat]
+function metrosEntre([lng1, lat1], [lng2, lat2]) {
+  const r = Math.PI / 180;
+  const a =
+    Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
+    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lng2 - lng1) * r) / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+function guardarPosicion({ coords }) {
+  const p = [coords.longitude, coords.latitude];
+  cambiarEstado('ok');
+  // Solo avisa la primera vez o si la persona se movió más de 150 m (así no se recalculan las rutas a cada rato)
+  if (miUbicacion && metrosEntre(miUbicacion, p) < 150) return;
+  miUbicacion = p;
+  escuchas.forEach((cb) => cb(p));
+}
+function errorPosicion(err) {
+  if (err?.code === 1) {
+    cambiarEstado('denegada');
+    if (vigilando !== null) navigator.geolocation.clearWatch(vigilando);
+    vigilando = null;
+  } else if (!miUbicacion) cambiarEstado('no-disponible');
+}
+// Sigue la ubicación mientras la página esté abierta: el GPS se va afinando y la persona se mueve
+function vigilar() {
+  if (vigilando !== null || !navigator.geolocation) return;
+  vigilando = navigator.geolocation.watchPosition(guardarPosicion, errorPosicion, {
+    enableHighAccuracy: true,
+    maximumAge: 15000,
+    timeout: 30000,
+  });
+}
+// Pide la ubicación al celular (la primera vez el navegador pregunta si la puede usar).
+// Primero una ubicación rápida (wifi y antenas) y después sigue con el GPS, que es más preciso.
 export function pedirUbicacion() {
   return new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve(null);
+    if (!navigator.geolocation) {
+      cambiarEstado('sin-soporte');
+      return resolve(null);
+    }
+    if (estadoUbicacion !== 'ok') cambiarEstado('buscando');
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        miUbicacion = [coords.longitude, coords.latitude];
-        escuchas.forEach((cb) => cb(miUbicacion));
+      (pos) => {
+        guardarPosicion(pos);
+        vigilar();
         resolve(miUbicacion);
       },
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      (err) => {
+        errorPosicion(err);
+        if (err?.code !== 1) vigilar(); // si fue demora o falta de señal, sigue intentando con el GPS
+        resolve(miUbicacion);
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
     );
   });
 }
-// Si la persona ya dio permiso antes, toma la ubicación sin volver a preguntar
+// Si la persona ya dio permiso antes, toma la ubicación sin volver a preguntar.
+// Si lo activa después desde los ajustes, la toma apenas el navegador avise.
 export async function ubicacionSiYaHayPermiso() {
   try {
     const estado = await navigator.permissions?.query({ name: 'geolocation' });
-    if (estado?.state === 'granted') return pedirUbicacion();
+    if (estado) {
+      estado.onchange = () => {
+        if (estado.state === 'granted') pedirUbicacion();
+        else if (estado.state === 'denied') cambiarEstado('denegada');
+      };
+      if (estado.state === 'granted') return pedirUbicacion();
+      if (estado.state === 'denied') cambiarEstado('denegada');
+    }
   } catch {
     /* navegador sin esa función */
   }

@@ -3,7 +3,7 @@ import Icono from './Icono.jsx';
 import { ArteLugar } from './Ilustraciones.jsx';
 import FondoCabecera from './FondoCabecera.jsx';
 import { CATEGORIAS, LUGARES } from '../data/lugares.js';
-import { distanciaTexto, formatoKm } from '../utils/helpers.js';
+import { distanciaTexto, formatoKm, estadoDeUbicacion, alCambiarEstadoUbicacion, pedirUbicacion } from '../utils/helpers.js';
 import { DEFS_HOJAS, RAMO_IZQUIERDO, RAMO_DERECHO } from './hojasAcuarela.js';
 import { irAlHotel, irAMiUbicacion } from './Mapa.jsx';
 
@@ -106,6 +106,88 @@ export function BarraCategorias({ categoria, onCategoria, busqueda, onBusqueda, 
           )}
         </button>
       ))}
+    </div>
+  );
+}
+
+// Aviso de ubicación: dice si se está buscando, si no hay permiso o si no hay señal, y cómo arreglarlo.
+// Las rutas, km y minutos salen de donde esté la persona; sin ubicación salen del centro.
+const ES_IPHONE = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const EN_APP = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); // navegador dentro de Instagram/Facebook
+export function AvisoUbicacion() {
+  const [estado, setEstado] = useState(estadoDeUbicacion);
+  const [cerrado, setCerrado] = useState(false);
+  const [pasos, setPasos] = useState(false);
+  useEffect(() => {
+    const quitar = alCambiarEstadoUbicacion((e) => {
+      setEstado(e);
+      if (e !== 'ok') setCerrado(false);
+    });
+    const abrir = () => {
+      setCerrado(false);
+      setPasos(true);
+    };
+    window.addEventListener('findea:ayuda-ubicacion', abrir);
+    return () => {
+      quitar();
+      window.removeEventListener('findea:ayuda-ubicacion', abrir);
+    };
+  }, []);
+  if (cerrado || estado === 'ok' || estado === 'pendiente') return null;
+
+  if (estado === 'buscando') {
+    return (
+      <div className="aviso-ubi aviso-ubi--buscando" role="status">
+        <span className="aviso-ubi__pulso" />
+        Buscando tu ubicación…
+      </div>
+    );
+  }
+  const titulo =
+    estado === 'denegada'
+      ? 'Activa tu ubicación para ver las rutas desde donde estás'
+      : estado === 'sin-soporte' || EN_APP
+        ? 'Abre el mapa en Safari o Chrome para usar tu ubicación'
+        : 'No pudimos encontrar tu ubicación';
+  return (
+    <div className="aviso-ubi" role="alert">
+      <div className="aviso-ubi__fila">
+        <span className="aviso-ubi__icono"><Icono nombre="ubicacion" size={18} color="#fff" /></span>
+        <p className="aviso-ubi__texto">
+          {titulo}
+          <small>Mientras tanto, las distancias salen desde el centro de Villavicencio.</small>
+        </p>
+        <button className="aviso-ubi__cerrar" aria-label="Cerrar aviso" onClick={() => setCerrado(true)}>
+          <Icono nombre="cerrar" size={16} color="#fff" />
+        </button>
+      </div>
+      {pasos && (
+        <ol className="aviso-ubi__pasos">
+          {EN_APP ? (
+            <li>Toca los tres puntos (⋯) arriba y escoge «Abrir en el navegador».</li>
+          ) : ES_IPHONE ? (
+            <>
+              <li>Toca el botón a la izquierda de la dirección (☰ o «aA») → <b>Configuración del sitio web</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>
+              <li>Si no aparece: <b>Ajustes</b> del iPhone → <b>Privacidad y seguridad</b> → <b>Localización</b> (activada) → <b>Sitios web de Safari</b> → <b>Al usar la app</b>.</li>
+            </>
+          ) : (
+            <>
+              <li>Toca el ícono a la izquierda de la dirección → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>
+              <li>Revisa que la <b>ubicación del celular</b> esté prendida (desliza el menú de arriba).</li>
+            </>
+          )}
+        </ol>
+      )}
+      <div className="aviso-ubi__botones">
+        <button className="aviso-ubi__boton aviso-ubi__boton--claro" onClick={() => pedirUbicacion()}>
+          Reintentar
+        </button>
+        {!pasos && (
+          <button className="aviso-ubi__boton" onClick={() => setPasos(true)}>
+            Cómo activarla
+          </button>
+        )}
+      </div>
     </div>
   );
 }
