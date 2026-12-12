@@ -241,12 +241,12 @@ export function PopupUbicacion() {
               ) : ES_IPHONE ? (
                 <>
                   <li>
-                    Tu iPhone tiene la ubicación <b>bloqueada para Safari</b>. Abre <b>Ajustes</b> → <b>Apps</b> →{' '}
-                    <b>Safari</b> → <b>Ubicación</b> → <b>Preguntar</b>.
+                    Tu iPhone tiene la ubicación <b>bloqueada para Safari</b>. Abre <b>Ajustes</b> →{' '}
+                    <b>Privacidad y seguridad</b> → <b>Localización</b> → <b>Sitios web de Safari</b> →{' '}
+                    <b>Al usar la app</b>.
                   </li>
                   <li>
-                    Revisa también <b>Ajustes</b> → <b>Privacidad y seguridad</b> → <b>Localización</b> →{' '}
-                    <b>Sitios web de Safari</b> → <b>Al usar la app</b>.
+                    Si sigue igual: <b>Ajustes</b> → <b>Apps</b> → <b>Safari</b> → <b>Ubicación</b> → <b>Preguntar</b>.
                   </li>
                   <li>Vuelve aquí y toca el botón de abajo.</li>
                 </>
