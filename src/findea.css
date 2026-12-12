@@ -1,0 +1,708 @@
+/* ═════════════════════════════════════════════════════════════
+   CAPA DE MARCA FINDEA
+   Colores y letras de la web de Findea + animaciones del mapa.
+   Va después de styles.css, así que lo que está aquí manda.
+   ═════════════════════════════════════════════════════════════ */
+:root {
+  --monte: #193626;      /* verde monte (logo) */
+  --monte-osc: #0f231a;
+  --piscina: #1f8a8a;    /* agua de piscina */
+  --piscina-osc: #166b6b;
+  --guadua: #b8963e;     /* dorado guadua */
+  --guadua-claro: #d4b062;
+  --cal: #f7f8f5;
+  --niebla: #e9eeea;
+  --tinta: #1c2420;
+
+  --titulo: 'Tenor Sans', 'Didot', serif;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --naranja: var(--piscina);
+  --naranja-oscuro: var(--piscina-osc);
+  --dorado: var(--guadua-claro);
+  --verde-noche: var(--monte-osc);
+  --verde: var(--monte);
+  --rebote: cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─── Tipografía ─── */
+body, button, input { font-family: var(--sans); }
+.titulo-anton { font-family: var(--titulo); font-weight: 400; letter-spacing: 0.08em; }
+.script { font-family: var(--serif); font-style: italic; font-weight: 500; letter-spacing: 0.01em; color: var(--guadua-claro); }
+.sobretitulo { letter-spacing: 0.22em; font-weight: 600; }
+
+/* Títulos grandes en Tenor Sans: más finos, así que un poco más chicos y espaciados */
+.cab-movil__titulo h1, .movil .cab-movil__titulo h1 { font-size: clamp(26px, 8.4vw, 40px); letter-spacing: 0.12em; }
+.movil .cab-movil__titulo .script { font-size: 26px; }
+.panel__titulo h1 { font-size: 40px; letter-spacing: 0.12em; }
+.ficha__titulo h2 { font-size: clamp(30px, 9vw, 40px); letter-spacing: 0.06em; line-height: 1.05; }
+.vista__titulo { font-size: 34px; letter-spacing: 0.06em; }
+.hotel__titulo { font-size: 30px; letter-spacing: 0.04em; line-height: 1.15; text-transform: none; }
+.experiencia__titulo { letter-spacing: 0.08em; }
+
+/* ─── Firma "por FINDEA" en la cabecera ─── */
+.firma { gap: 6px; padding-right: 13px; color: #fff; }
+.firma__icono { background: var(--cal); }
+.firma__icono img { width: 16px; height: 16px; }
+.firma__marca { font-family: var(--titulo); font-weight: 400; letter-spacing: 0.2em; font-size: 11px; }
+.cab-movil__cielo { filter: saturate(1.08); }
+
+/* Cabecera: velo verde monte abajo para que se lea todo */
+.cab-movil::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(15, 35, 26, 0.35) 0%, rgba(15, 35, 26, 0) 55%);
+  border-bottom-left-radius: 50% 26px; border-bottom-right-radius: 50% 26px;
+}
+.cab-movil > * { z-index: 1; }
+.cab-movil__cielo { z-index: 0 !important; }
+.cab-movil__titulo { animation: subir-suave 0.9s 0.2s var(--suave) both; }
+
+/* ─── Logo en el panel de escritorio ─── */
+.panel__logo--findea {
+  display: inline-flex; align-items: center; gap: 10px; height: auto !important; padding: 8px 16px 8px 10px !important;
+  border-radius: 999px; color: #fff;
+  background: rgba(15, 35, 26, 0.35) !important; border: 1px solid rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: none !important;
+}
+.panel__logo--findea img { height: 30px !important; width: auto; }
+.panel__logo--findea span { font-family: var(--titulo); letter-spacing: 0.3em; font-size: 14px; }
+
+/* ─── Botón "volver al punto de partida" con el flamenco ─── */
+.controles__flamenco { width: 16px; height: 22px; object-fit: contain; display: block; }
+
+/* Mi ubicación en turquesa piscina */
+.controles .boton-redondo[aria-label="Mi ubicación"],
+.escritorio .controles .boton-redondo[aria-label="Mi ubicación"] {
+  background: var(--piscina); border-color: var(--piscina); box-shadow: 0 4px 14px rgba(31, 138, 138, 0.4);
+}
+.controles .boton-redondo[aria-label="Mi ubicación"]:hover { background: var(--piscina-osc); }
+.pin-usuario { background: var(--piscina); box-shadow: 0 0 0 6px rgba(31, 138, 138, 0.22); animation: usuario-late 2s ease-in-out infinite; }
+@keyframes usuario-late { 50% { box-shadow: 0 0 0 11px rgba(31, 138, 138, 0.08); } }
+
+/* ─── Pin de Findea (flamenco) ─── */
+.pin-hotel__pulso { background: rgba(31, 138, 138, 0.28); }
+.pin-hotel__pulso--2 { animation-delay: 1.2s; background: rgba(212, 176, 98, 0.3); }
+.pin-hotel--boton .pin-hotel__circulo { border-color: #fff; box-shadow: 0 0 0 3px rgba(25, 54, 38, 0.9), 0 10px 24px rgba(15, 35, 26, 0.4); }
+.pin-hotel--boton .pin-hotel__insignia { background: var(--piscina); }
+.pin-hotel--boton .pin-hotel__etiqueta strong { font-family: var(--titulo); font-weight: 400; letter-spacing: 0.25em; background: var(--monte); }
+.pin-hotel__insignia { background: var(--monte); }
+.pin-hotel__etiqueta strong { letter-spacing: 0.06em; }
+.pin-chico .pin-hotel__circulo { background: var(--monte); }
+.pin-hotel--boton:hover .pin-hotel__circulo { transform: scale(1.06); transition: transform 0.25s var(--rebote); }
+
+/* Pines que caen en cascada cuando termina la bienvenida (y al cambiar de categoría) */
+.mapa--entrada .pin-foto .pin-hotel__circulo,
+.mapa--entrada .pin-foto .pin-hotel__insignia {
+  animation: pin-cae 0.75s var(--rebote) var(--retraso, 0ms) backwards;
+}
+.mapa--entrada .pin-foto .pin-hotel__etiqueta { animation: etiqueta-entra 0.5s var(--suave) calc(var(--retraso, 0ms) + 350ms) backwards; }
+.mapa--entrada .pin-hotel--boton .pin-hotel__circulo { animation: pin-cae 0.9s var(--rebote) 0.1s backwards; }
+.pin-grupo__circulo { animation: pin-cae 0.6s var(--rebote) backwards; }
+@keyframes pin-cae {
+  0% { opacity: 0; transform: translateY(-46px) scale(0.6); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes etiqueta-entra { from { opacity: 0; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
+
+/* Pin seleccionado: anillo turquesa que respira */
+.pin-foto.pin--activo .pin-hotel__circulo {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--piscina), 0 10px 22px rgba(15, 35, 26, 0.35);
+  animation: activo-respira 2s ease-in-out infinite;
+}
+@keyframes activo-respira {
+  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--piscina), 0 10px 22px rgba(15, 35, 26, 0.35); }
+  50% { box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(31, 138, 138, 0.35), 0 10px 22px rgba(15, 35, 26, 0.35); }
+}
+.pin-chico.pin--activo .pin-hotel__circulo { background: var(--piscina); }
+.pin-chico.pin--activo .pin-hotel__etiqueta strong { background: var(--piscina); }
+.pin-grupo__circulo { border-color: var(--monte); color: var(--monte); background: var(--cal); }
+
+/* ─── Burbuja de lugares (móvil) ─── */
+.movil .hoja { animation: hoja-sube 0.8s var(--suave) 0.15s both; }
+@keyframes hoja-sube { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.hoja__cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.movil .hoja__titulo { font-family: var(--serif); font-weight: 600; }
+.movil .hoja__titulo em { color: var(--piscina); }
+.hoja__planes {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid rgba(25, 54, 38, 0.14); background: var(--monte); color: #fff;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 2px;
+  box-shadow: 0 4px 12px rgba(25, 54, 38, 0.25); transition: transform 0.2s var(--rebote);
+}
+.hoja__planes svg { color: var(--guadua-claro); }
+.hoja__planes:active { transform: scale(0.94); }
+
+/* Tarjetas del carrusel: entran en cascada */
+.carrusel .tarjeta { animation: tarjeta-entra 0.6s var(--suave) calc(0.25s + var(--i, 0) * 70ms) backwards; }
+@keyframes tarjeta-entra { from { opacity: 0; transform: translateX(30px) scale(0.96); } to { opacity: 1; transform: none; } }
+.tarjeta--foto .tarjeta__titulo { font-family: var(--serif); }
+.tarjeta--foto.tarjeta--activa::after { border-color: rgba(255, 255, 255, 0.9); }
+.movil .hoja .tarjeta.tarjeta--foto.tarjeta--activa { box-shadow: 0 0 0 2px var(--piscina), 0 10px 22px rgba(15, 35, 26, 0.25); }
+.tarjeta--foto:active { transform: scale(0.97); }
+
+/* Chips de categoría */
+.movil .chip.chip--activo { border-color: var(--guadua); }
+.movil .chip.chip--activo svg { color: var(--guadua); }
+.barra-cat .chip { animation: subir-suave 0.6s var(--suave) backwards; }
+.barra-cat .chip:nth-child(2) { animation-delay: 0.05s; }
+.barra-cat .chip:nth-child(3) { animation-delay: 0.1s; }
+.barra-cat .chip:nth-child(4) { animation-delay: 0.15s; }
+.barra-cat .chip:nth-child(5) { animation-delay: 0.2s; }
+.barra-cat .chip:nth-child(n + 6) { animation-delay: 0.25s; }
+@keyframes subir-suave { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ─── Ficha del lugar ─── */
+.ficha { background: var(--cal); }
+.ficha__hero { background: var(--monte-osc); overflow: hidden; }
+.ficha__arte { animation: ken-burns 14s ease-out both; }
+@keyframes ken-burns { from { transform: scale(1.12); } to { transform: scale(1); } }
+.ficha__sombra { background: linear-gradient(180deg, rgba(8, 22, 15, 0.25) 0%, transparent 30%, transparent 45%, rgba(8, 22, 15, 0.75) 100%); }
+.ficha__titulo { animation: subir-suave 0.7s 0.15s var(--suave) both; }
+.ficha__titulo p { font-family: var(--serif); font-style: italic; font-size: 19px; font-weight: 500; }
+.pastilla-dorada { background: var(--guadua-claro); color: var(--monte-osc); letter-spacing: 0.2em; font-weight: 700; }
+.ficha__cuerpo { background: var(--cal); }
+.ficha__cuerpo > * { animation: subir-suave 0.6s var(--suave) backwards; }
+.ficha__cuerpo > *:nth-child(2) { animation-delay: 0.08s; }
+.ficha__cuerpo > *:nth-child(3) { animation-delay: 0.14s; }
+.ficha__cuerpo > *:nth-child(4) { animation-delay: 0.2s; }
+.ficha__cuerpo > *:nth-child(n + 5) { animation-delay: 0.26s; }
+.dato { border-color: #dde5e0; }
+.dato strong { font-weight: 700; }
+.actividad { background: var(--monte); }
+.actividad svg { transition: transform 0.3s var(--rebote); }
+.actividad:hover svg { transform: translateY(-3px) scale(1.1); }
+.boton-primario { background: var(--monte); box-shadow: 0 10px 22px rgba(25, 54, 38, 0.35); letter-spacing: 0.02em; position: relative; overflow: hidden; }
+.boton-primario:hover { background: var(--monte-osc); }
+.boton-primario::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: brillo-boton 3.6s 1.2s ease-in-out infinite;
+}
+@keyframes brillo-boton { 0% { left: -60%; } 40%, 100% { left: 130%; } }
+.tip { background: #eaf4f2; border-color: #b9dcdc; }
+.tip__icono { background: var(--piscina); }
+.tip__icono svg { stroke: #fff; }
+.sobretitulo--cafe { color: var(--piscina-osc); }
+.boton-vidrio--activo svg { stroke: #e0577f; fill: #e0577f; }
+
+/* ─── Planes ─── */
+.vista__cabecera { background: radial-gradient(120% 140% at 100% 0%, #24493a 0%, var(--monte-osc) 60%); }
+.vista__cabecera .script { font-size: 30px; }
+.selector__item--activo { background: var(--monte); border-color: var(--monte); }
+.linea::before { background: repeating-linear-gradient(var(--piscina) 0 4px, transparent 4px 10px); }
+.linea__punto { background: var(--piscina); box-shadow: 0 0 0 1px var(--piscina); }
+.linea__paso { animation: subir-suave 0.55s var(--suave) backwards; }
+.linea__paso:nth-child(2) { animation-delay: 0.1s; }
+.linea__paso:nth-child(3) { animation-delay: 0.2s; }
+.linea__paso:nth-child(4) { animation-delay: 0.3s; }
+.linea__paso--atardecer .linea__tarjeta {
+  background: linear-gradient(120deg, #0f231a 0%, #24493a 55%, #8a7330 130%); border-color: transparent;
+}
+.linea__paso--atardecer .linea__hora b { color: var(--guadua); }
+
+/* Experiencia con video de fondo */
+.experiencia--video { position: relative; overflow: hidden; min-height: 210px; align-items: flex-end; padding: 18px; border: none; }
+.experiencia__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.experiencia__velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 22, 15, 0.1) 0%, rgba(8, 22, 15, 0.85) 100%); }
+.experiencia--video .experiencia__texto { position: relative; }
+.experiencia__desc { margin: -4px 0 12px; font-size: 13.5px; line-height: 1.4; color: rgba(255, 255, 255, 0.85); }
+.experiencia .boton-whatsapp { display: inline-flex; padding: 0 16px; }
+
+/* Vista Findea */
+.hotel-hero { overflow: hidden; }
+.hotel-hero video { object-fit: cover; }
+.hotel-hero__velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 22, 15, 0.2), rgba(8, 22, 15, 0.65)); }
+.hotel-hero__logo { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); height: 150px; width: auto; filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.5)); }
+
+/* ─── Escritorio ─── */
+.escritorio .panel__titulo h1 { font-size: 31px; letter-spacing: 0.1em; }
+.escritorio .panel__titulo .script { font-size: 32px; }
+.escritorio .panel__titulo { animation: subir-suave 0.9s 0.2s var(--suave) both; }
+.escritorio .lista-panel .fila-lugar { animation: subir-suave 0.5s var(--suave) backwards; }
+.escritorio .lista-panel .fila-lugar:nth-child(2) { animation-delay: 0.04s; }
+.escritorio .lista-panel .fila-lugar:nth-child(3) { animation-delay: 0.08s; }
+.escritorio .lista-panel .fila-lugar:nth-child(4) { animation-delay: 0.12s; }
+.escritorio .lista-panel .fila-lugar:nth-child(5) { animation-delay: 0.16s; }
+.escritorio .lista-panel .fila-lugar:nth-child(n + 6) { animation-delay: 0.2s; }
+.escritorio .lista-panel .fila-lugar { transition: background 0.2s, transform 0.25s var(--suave); }
+.escritorio .lista-panel .fila-lugar:hover { transform: translateX(4px); }
+.escritorio .lista-panel .fila-lugar--activa { border-color: var(--piscina); background: #eef6f5; }
+.fila-lugar__foto { transition: transform 0.3s var(--suave); }
+.fila-lugar:hover .fila-lugar__foto { transform: scale(1.06); }
+.panel__h2 em { color: var(--piscina); }
+.escritorio .plan-hoy {
+  background: linear-gradient(120deg, var(--monte) 0%, #24493a 100%); border: none; color: #fff;
+  box-shadow: 0 12px 26px rgba(25, 54, 38, 0.3); transition: transform 0.25s var(--suave), box-shadow 0.25s;
+}
+.escritorio .plan-hoy:hover { background: linear-gradient(120deg, var(--monte-osc) 0%, var(--monte) 100%); transform: translateY(-2px); }
+.escritorio .plan-hoy__texto small { color: var(--guadua-claro); }
+.escritorio .plan-hoy__texto span { color: rgba(255, 255, 255, 0.75); }
+.escritorio .plan-hoy svg { stroke: #fff; }
+.escritorio .seleccion { animation: tarjeta-sube 0.5s var(--rebote); }
+@keyframes tarjeta-sube { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+.sel-boton--lleno { background: var(--monte); border-color: var(--monte); }
+.sel-boton--lleno:hover { background: var(--monte-osc); }
+.chip-panel--activo, .escritorio .chip-panel--activo { border-color: var(--guadua) !important; }
+
+.boton-primario--whatsapp { background: #1fa855; box-shadow: 0 10px 22px rgba(31, 168, 85, 0.35); }
+.boton-primario--whatsapp:hover { background: #178a45; }
+
+/* Las vistas (Planes, Findea) siempre por encima de los pines del mapa */
+.vista { z-index: 12; }
+
+/* Cabecera con la foto de la finca (cielo claro): velo verde para que las letras blancas se lean */
+.cab-movil::before {
+  background: linear-gradient(180deg, rgba(15, 35, 26, 0.72) 0%, rgba(15, 35, 26, 0.45) 55%, rgba(15, 35, 26, 0.12) 100%);
+}
+.panel__cabecera::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(15, 35, 26, 0.7) 0%, rgba(15, 35, 26, 0.4) 60%, rgba(15, 35, 26, 0.15) 100%);
+}
+.panel__cabecera > *:not(.panel__cielo) { z-index: 1; }
+.cab-movil__titulo h1, .panel__titulo h1 { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35); }
+.cab-movil::before { z-index: 1; }
+.cab-movil > *:not(.cab-movil__cielo) { z-index: 2; }
+
+/* El CSS de MapLibre ahora carga después (con el mapa): esto asegura que el mapa ocupe toda la pantalla */
+.mapa.maplibregl-map { position: absolute; inset: 0; }
+
+/* ─── Tarjetas del carrusel estilo guía: ícono + nombre en blanco, datos y flechita ─── */
+.movil .hoja .tarjeta.tarjeta--foto.tarjeta--guia {
+  flex: 0 0 min(262px, 72vw); height: 142px; border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(15, 35, 26, 0.18);
+}
+.tarjeta--guia .tarjeta__velo {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.78) 100%);
+}
+.tarjeta--guia .tarjeta__texto { left: 16px; right: 58px; bottom: 14px; }
+.tarjeta--guia .tarjeta__titulo {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--sans); font-weight: 700; font-size: 19px; line-height: 1.15; letter-spacing: -0.01em;
+  color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+.tarjeta--guia .tarjeta__titulo svg { flex: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.4)); }
+.tarjeta--guia .tarjeta__nombre-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarjeta--guia .tarjeta__meta {
+  margin-top: 5px; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none;
+  color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+.tarjeta--guia .tarjeta__punto { opacity: 0.9; }
+.tarjeta__ir-circulo {
+  position: absolute; right: 12px; bottom: 14px; width: 34px; height: 34px; border-radius: 50%;
+  background: #fff; display: grid; place-items: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); transition: transform 0.25s var(--rebote);
+}
+.tarjeta__ir-circulo svg { transform: scaleX(-1); }
+.tarjeta--guia:hover .tarjeta__ir-circulo, .tarjeta--guia.tarjeta--activa .tarjeta__ir-circulo { transform: translateX(2px) scale(1.06); }
+.tarjeta--guia.tarjeta--activa::after { inset: 0; border-radius: 20px; border: 2.5px solid #fff; }
+.movil .hoja .tarjeta.tarjeta--foto.tarjeta--guia { flex-basis: min(284px, 78vw); }
+.tarjeta--guia .tarjeta__titulo { font-size: 17.5px; gap: 7px; }
+.tarjeta--guia .tarjeta__titulo svg { width: 20px; height: 20px; }
+.tarjeta--guia .tarjeta__meta { font-size: 13px; }
+.tarjeta--guia .tarjeta__texto { right: 54px; }
+
+/* Tu ubicación: punto turquesa con la etiqueta "Estás aquí" encima */
+.pin-usuario-marca { position: relative; width: 18px; height: 18px; z-index: 8; }
+.pin-usuario-marca .pin-usuario { position: absolute; inset: 0; display: block; }
+.pin-usuario__etiqueta {
+  position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%);
+  white-space: nowrap; padding: 4px 10px; border-radius: 999px;
+  background: var(--piscina); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+  border: 1.5px solid #fff; box-shadow: 0 3px 10px rgba(15, 35, 26, 0.25); pointer-events: none;
+}
+.pin-usuario__etiqueta::after {
+  content: ''; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px;
+  background: var(--piscina); border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff;
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+
+/* Tarjetas: letra e íconos nítidos (sin sombras borrosas ni filtros que los desenfocan) */
+.tarjeta--guia { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.tarjeta--guia .tarjeta__velo {
+  background: linear-gradient(180deg, rgba(8, 16, 12, 0) 25%, rgba(8, 16, 12, 0.45) 52%, rgba(8, 16, 12, 0.86) 100%);
+}
+.tarjeta--guia .tarjeta__titulo { font-weight: 650; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.tarjeta--guia .tarjeta__meta { font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.tarjeta--guia .tarjeta__titulo svg { filter: none; }
+.tarjeta--guia .tarjeta__ir-circulo { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+/* la animación de entrada termina sin transformaciones, para que el texto no quede "rasterizado" */
+.carrusel .tarjeta--guia { animation-name: tarjeta-entra-nitida; }
+@keyframes tarjeta-entra-nitida { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+
+/* ─── Encabezado de lugares estilo artesanal: letra manuscrita + hojas tropicales ─── */
+:root { --manuscrita: 'Great Vibes', cursive; --mano: 'Dancing Script', cursive; --verde-llano: #286B3C; }
+.movil .hoja { overflow: visible; }
+.movil .hoja__cabecera { position: relative; z-index: 2; padding-left: 10px; padding-right: 8px; }
+.movil .hoja__eyebrow {
+  font-family: var(--manuscrita); font-size: 25px; font-weight: 400; letter-spacing: 0; text-transform: none;
+  color: var(--verde-llano); line-height: 1; display: flex; align-items: center; gap: 8px;
+}
+.movil .hoja__eyebrow::before { width: 34px; height: 1.5px; background: var(--verde-llano); opacity: 0.7; }
+.movil .hoja__titulo {
+  font-family: var(--mano); font-weight: 500; font-size: 23px; line-height: 1.1; color: #1d2620;
+  letter-spacing: 0; margin-top: 2px;
+}
+.movil .hoja__titulo em {
+  font-family: var(--manuscrita); font-style: normal; font-size: 36px; color: var(--verde-llano);
+  margin-left: 2px; line-height: 0.8; vertical-align: -3px;
+}
+.movil .hoja__planes {
+  background: #1f4a2b; color: #fff; padding: 10px 18px 10px 14px; gap: 8px; font-size: 15px; font-weight: 700;
+  border-radius: 999px; box-shadow: 0 6px 16px rgba(20, 50, 30, 0.28);
+}
+.movil .hoja__planes svg { color: #e2c46e; }
+/* Hojas en las esquinas: sobresalen un poquito del panel y no tapan nada */
+.hoja__ramillete {
+  position: absolute; top: -26px; width: 84px; height: 84px; z-index: 1; pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(20, 50, 30, 0.18));
+  animation: ramillete-entra 1.1s var(--suave) 0.6s both;
+}
+.hoja__ramillete--izq { left: -18px; transform: rotate(-8deg); transform-origin: 20% 90%; }
+.hoja__ramillete--der { right: -18px; transform: scaleX(-1) rotate(-8deg); transform-origin: 80% 90%; }
+@keyframes ramillete-entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hoja__ramillete { animation: none; } }
+/* ajustes: letra de arriba más grande, título en una línea y hojas más afuera */
+.movil .hoja .hoja__eyebrow.sobretitulo { font-family: var(--manuscrita); font-size: 25px; letter-spacing: 0; text-transform: none; color: var(--verde-llano); }
+.movil .hoja .hoja__cabecera { padding-left: 22px; padding-right: 14px; align-items: center; }
+.movil .hoja .hoja__titulo { font-size: 20px; white-space: nowrap; }
+.movil .hoja .hoja__titulo em { font-size: 31px; }
+.hoja__ramillete { width: 64px; height: 64px; top: -30px; }
+.hoja__ramillete--izq { left: -20px; transform: rotate(-14deg); }
+.hoja__ramillete--der { right: -20px; transform: rotate(14deg); transform-origin: 80% 90%; }
+.movil .hoja .hoja__cabecera { gap: 8px; }
+.movil .hoja .hoja__cabecera > div { min-width: 0; }
+.movil .hoja .hoja__titulo { font-size: 18px; }
+.movil .hoja .hoja__titulo em { font-size: 28px; }
+.movil .hoja .hoja__planes { flex: none; padding: 9px 14px 9px 11px; font-size: 14px; gap: 6px; }
+@media (max-width: 350px) { .movil .hoja .hoja__titulo { white-space: normal; } }
+
+/* ─── Versión 2 (según referencia): Planes afuera del panel, título centrado y más grande ─── */
+.movil .hoja .hoja__cabecera {
+  display: block; text-align: center; padding: 4px 44px 0; position: relative; z-index: 2;
+}
+.movil .hoja .hoja__eyebrow.sobretitulo {
+  justify-content: center; font-size: 29px; line-height: 1.05;
+}
+.movil .hoja .hoja__eyebrow::before { width: 46px; }
+.movil .hoja .hoja__titulo { font-size: 23px; white-space: nowrap; margin-top: 0; }
+.movil .hoja .hoja__titulo em { font-size: 36px; vertical-align: -4px; }
+/* Botón Planes: flotando afuera, encima de la esquina derecha del panel */
+.movil .hoja .hoja__planes {
+  position: absolute; right: 2px; top: -58px; z-index: 3;
+  padding: 11px 18px 11px 14px; font-size: 15px; gap: 8px;
+  box-shadow: 0 8px 20px rgba(20, 50, 30, 0.32);
+}
+.movil .hoja .hoja__planes svg { width: 22px; height: 22px; }
+/* Hojas: la izquierda se sale del recuadro, la derecha queda adentro */
+.hoja__ramillete--izq { width: 78px; height: 78px; top: -36px; left: -22px; transform: rotate(-10deg); }
+.hoja__ramillete--der {
+  width: 58px; height: 58px; top: 10px; right: 4px; transform: rotate(-4deg); transform-origin: 80% 90%;
+  filter: none; opacity: 0.95;
+}
+@media (max-width: 360px) {
+  .movil .hoja .hoja__titulo { font-size: 20px; }
+  .movil .hoja .hoja__titulo em { font-size: 31px; }
+  .movil .hoja .hoja__cabecera { padding: 4px 34px 0; }
+}
+.movil .hoja .hoja__cabecera { padding-bottom: 10px; }
+.movil .hoja .hoja__titulo { line-height: 1.25; }
+.hoja__ramillete--der { width: 46px; height: 46px; top: 2px; right: 0; }
+
+/* ─── Tres jerarquías tipográficas del encabezado (según referencia) ─── */
+:root {
+  --script-pincel: 'Norican', cursive;          /* "Cerca de tu finca": script grueso, conectado, de pincel */
+  --serif-editorial: 'Cormorant Garamond', Georgia, serif; /* "27 lugares para vivir": serif fina e itálica */
+  --script-remates: 'Mr Dafoe', cursive;        /* "el Llano": script fluido con ligaduras y remates */
+}
+.movil .hoja .hoja__eyebrow.sobretitulo { font-family: var(--script-pincel); font-size: 25px; font-weight: 400; }
+.movil .hoja .hoja__titulo {
+  font-family: var(--serif-editorial); font-style: italic; font-weight: 500;
+  font-size: 25px; color: #1d2620; letter-spacing: 0.005em;
+}
+.movil .hoja .hoja__titulo em { font-family: var(--script-remates); font-size: 40px; font-weight: 400; margin-left: 4px; vertical-align: -5px; }
+@media (max-width: 360px) {
+  .movil .hoja .hoja__titulo { font-size: 22px; }
+  .movil .hoja .hoja__titulo em { font-size: 35px; }
+}
+.movil .hoja .hoja__cabecera { padding-left: 26px; padding-right: 26px; }
+.movil .hoja .hoja__titulo { font-size: 22px; }
+.movil .hoja .hoja__titulo em { font-size: 33px; margin-left: 3px; }
+@media (max-width: 360px) {
+  .movil .hoja .hoja__titulo { font-size: 20px; }
+  .movil .hoja .hoja__titulo em { font-size: 29px; }
+}
+
+/* Centrado real de "Cerca de tu finca": la rayita va por fuera del texto (no lo empuja) */
+.movil .hoja .hoja__eyebrow.sobretitulo { display: block; width: max-content; margin: 0 auto; position: relative; }
+.movil .hoja .hoja__eyebrow::before { position: absolute; right: calc(100% + 10px); top: 55%; }
+/* "27 lugares para vivir": Playfair Display itálica, más grande y legible */
+.movil .hoja .hoja__titulo {
+  font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 500;
+  font-size: 20px; color: #17201a;
+}
+.movil .hoja .hoja__titulo em { font-size: 32px; }
+@media (max-width: 360px) {
+  .movil .hoja .hoja__titulo { font-size: 18px; }
+  .movil .hoja .hoja__titulo em { font-size: 28px; }
+}
+
+/* Ícono del letrero de Planes: verde clarito y con los avisos rellenos */
+.movil .hoja .hoja__planes svg { color: #b5d48c; }
+.movil .hoja .hoja__planes svg path:nth-child(n + 2) { fill: currentColor; }
+
+/* ─── Hojas de acuarela (versión "más vivo"): reemplaza los ramilletes anteriores ─── */
+.hoja__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.movil .hoja .hoja__ramillete { overflow: visible; filter: none; }
+/* izquierdo: se asoma por fuera del panel */
+.movil .hoja .hoja__ramillete--izq { width: 100px; height: 115px; top: -50px; left: -32px; transform: none; }
+/* derecho: adentro del recuadro, las hojas se cortan contra el borde del panel */
+.hoja__marco-der {
+  position: absolute; right: 0; top: 0; width: 84px; height: 92px; z-index: 1;
+  overflow: hidden; border-top-right-radius: 24px; pointer-events: none;
+}
+.movil .hoja .hoja__marco-der .hoja__ramillete--der {
+  position: absolute; width: 94px; height: 94px; right: -8px; top: 0; left: auto; transform: none;
+}
+
+/* Encabezado más grande (pedido): "Cerca de tu finca" y el título */
+.movil .hoja .hoja__cabecera { padding-left: 10px; padding-right: 10px; }
+.movil .hoja .hoja__eyebrow.sobretitulo { font-size: 31px; }
+.movil .hoja .hoja__titulo { font-size: 22px; margin-top: 2px; }
+.movil .hoja .hoja__titulo em { font-size: 36px; }
+@media (max-width: 360px) {
+  .movil .hoja .hoja__eyebrow.sobretitulo { font-size: 27px; }
+  .movil .hoja .hoja__titulo { font-size: 19px; }
+  .movil .hoja .hoja__titulo em { font-size: 31px; }
+}
+/* acomodo en el celular: el ramo izquierdo se asoma por encima de la esquina (en el celular casi no hay espacio afuera) */
+.movil .hoja .hoja__ramillete--izq { width: 106px; height: 122px; left: 12px; top: -86px; }
+.hoja__marco-der { width: 74px; height: 66px; }
+.movil .hoja .hoja__marco-der .hoja__ramillete--der { width: 88px; height: 88px; right: -8px; top: -6px; }
+
+/* ─── Encabezado principal: "Descubre" en Ballet verde y "VILLAVICENCIO" en Cormorant blanco ─── */
+.cab-movil .cab-movil__titulo .script, .panel__cabecera .panel__titulo .script {
+  position: relative; display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'Ballet', cursive; font-weight: 400; font-style: normal; letter-spacing: 0;
+  color: #244C32; line-height: 1.2;
+  text-shadow: 0 0 2px rgba(255, 255, 250, 0.9), 0 0 10px rgba(250, 250, 244, 0.85);
+}
+/* neblina clarita detrás de "Descubre" para que el verde se lea sobre la foto */
+.cab-movil .cab-movil__titulo .script::before, .panel__cabecera .panel__titulo .script::before {
+  content: ''; position: absolute; z-index: -1; left: -34px; right: -40px; top: -14px; bottom: -12px;
+  background: radial-gradient(closest-side, rgba(250, 250, 244, 0.78), rgba(250, 250, 244, 0.45) 55%, rgba(250, 250, 244, 0));
+  pointer-events: none;
+}
+/* rayita después de "Descubre" */
+.cab-movil .cab-movil__titulo .script::after, .panel__cabecera .panel__titulo .script::after {
+  content: ''; width: 46px; height: 1.5px; background: #244C32; opacity: 0.8; margin-top: 6px;
+}
+.cab-movil .cab-movil__titulo h1, .panel__cabecera .panel__titulo h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-style: normal;
+  text-transform: uppercase; letter-spacing: 0.12em; color: #fff; line-height: 1;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+.movil .cab-movil .cab-movil__titulo .script { font-size: 34px; }
+.movil .cab-movil .cab-movil__titulo h1 { font-size: clamp(30px, 9.6vw, 38px); margin-top: -2px; }
+.escritorio .panel__cabecera .panel__titulo .script { font-size: 40px; }
+.escritorio .panel__cabecera .panel__titulo h1 { font-size: 36px; margin-top: -2px; }
+/* ajuste: "Descubre" más grande y la neblina como bruma amplia del cielo (no una mancha) */
+.cab-movil .cab-movil__titulo .script::before, .panel__cabecera .panel__titulo .script::before { content: none; }
+.movil .cab-movil .cab-movil__titulo .script { font-size: 46px; line-height: 1.05; }
+.escritorio .panel__cabecera .panel__titulo .script { font-size: 52px; line-height: 1.05; }
+.cab-movil::before {
+  background:
+    radial-gradient(ellipse 70% 52% at 22% 40%, rgba(250, 250, 244, 0.7), rgba(250, 250, 244, 0.34) 50%, rgba(250, 250, 244, 0) 80%),
+    linear-gradient(180deg, rgba(15, 35, 26, 0.38) 0%, rgba(15, 35, 26, 0.18) 45%, rgba(15, 35, 26, 0.3) 100%);
+}
+.panel__cabecera::after {
+  background:
+    radial-gradient(ellipse 75% 45% at 28% 42%, rgba(250, 250, 244, 0.7), rgba(250, 250, 244, 0.34) 50%, rgba(250, 250, 244, 0) 80%),
+    linear-gradient(180deg, rgba(15, 35, 26, 0.4) 0%, rgba(15, 35, 26, 0.2) 50%, rgba(15, 35, 26, 0.3) 100%);
+}
+/* la bruma solo detrás de "Descubre": VILLAVICENCIO (blanco) queda sobre la parte más oscura */
+.cab-movil::before {
+  background:
+    radial-gradient(ellipse 68% 40% at 22% 34%, rgba(250, 250, 244, 0.72), rgba(250, 250, 244, 0.32) 50%, rgba(250, 250, 244, 0) 82%),
+    linear-gradient(180deg, rgba(15, 35, 26, 0.36) 0%, rgba(15, 35, 26, 0.2) 40%, rgba(15, 35, 26, 0.38) 100%);
+}
+
+/* ─── Cabecera del celular como tarjeta flotante sobre el mapa ─── */
+.movil .cab-movil {
+  top: calc(var(--arriba) + 10px); left: 12px; right: 12px; height: 150px;
+  border-radius: 22px; overflow: hidden; pointer-events: auto;
+  border: 3px solid #fff;
+  box-shadow: 0 14px 28px rgba(12, 38, 22, 0.3), 0 3px 8px rgba(12, 38, 22, 0.18);
+}
+.movil .cab-movil::before { border-radius: 0; }
+.movil .cab-movil__cielo { border-radius: 0; }
+/* adentro de la tarjeta ya no hace falta el espacio de la barra del celular */
+.movil .cab-movil .cab-movil__fila { top: 10px; left: 10px; right: 10px; }
+.movil .cab-movil .cab-movil__titulo { top: 44px; left: 16px; }
+.movil .cab-movil .cab-movil__titulo .script { font-size: 42px; }
+.movil .cab-movil .cab-movil__titulo h1 { font-size: clamp(27px, 8.8vw, 34px); }
+/* los filtros y botones bajan un poquito para dejar ver la tarjeta completa */
+.movil .barra-cat { top: calc(168px + var(--arriba)); }
+.movil .controles { top: calc(220px + var(--arriba)); }
+
+/* "por FINDEA" con el estilo de pastilla de la referencia: bolita oscura con el flamenco, rayita y texto */
+.movil .cab-movil .firma {
+  height: 34px; padding: 3px 14px 3px 3px; gap: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: #fff; font-size: 12px; font-weight: 500;
+}
+.movil .cab-movil .firma__icono {
+  width: 26px; height: 26px; border-radius: 50%; background: #1f3a28; display: grid; place-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.movil .cab-movil .firma__icono img { width: 17px; height: 17px; }
+.firma__raya { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.6); margin: 0 9px; }
+.firma__texto { display: inline-flex; align-items: baseline; gap: 4px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+/* pastilla de "por FINDEA" más oscurita (vidrio verde oscuro) para que el texto blanco resalte */
+.movil .cab-movil .firma {
+  background: rgba(16, 36, 24, 0.5); border: 1.5px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+.movil .cab-movil .firma__texto { font-weight: 600; }
+.movil .cab-movil .firma__raya { background: rgba(255, 255, 255, 0.45); }
+
+/* "por FINDEA" con la silueta de la referencia: la bolita del logo más grande sobresale
+   y de ella sale la pastilla más delgadita con el texto (no un rectángulo parejo) */
+.movil .cab-movil .firma {
+  height: auto; padding: 0; gap: 0; background: none; border: none; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; position: relative;
+}
+.movil .cab-movil .firma__icono {
+  position: relative; z-index: 2; width: 36px; height: 36px; flex: none;
+  background: #1f3a28; border: 1.5px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.movil .cab-movil .firma__icono img { width: 21px; height: 21px; }
+.firma__pastilla {
+  position: relative; z-index: 1; display: flex; align-items: center;
+  height: 28px; margin-left: -18px; padding: 0 14px 0 18px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(16, 36, 24, 0.5); border: 1.5px solid rgba(255, 255, 255, 0.55); border-left: none;
+  backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+
+/* "Descubre" en Pinyon Script (caligráfica elegante y legible) y el título más abajo para no pegarse con "por FINDEA" */
+.cab-movil .cab-movil__titulo .script, .panel__cabecera .panel__titulo .script { font-family: 'Pinyon Script', cursive; }
+.movil .cab-movil .cab-movil__titulo { top: 56px; }
+.movil .cab-movil .cab-movil__titulo .script { font-size: 34px; line-height: 1.1; }
+.escritorio .panel__cabecera .panel__titulo .script { font-size: 40px; line-height: 1.1; }
+
+/* ─── Tarjeta de arriba (celular): foto con borde curvo + franja transparente con los filtros ─── */
+.movil .cab-movil {
+  height: 210px; overflow: visible;
+  background: rgba(236, 244, 228, 0.62);
+  backdrop-filter: blur(10px) saturate(1.15); -webkit-backdrop-filter: blur(10px) saturate(1.15);
+}
+.movil .cab-movil::before { content: none; }
+/* la foto ocupa la parte de arriba y su borde de abajo hace una curva que sube a la derecha */
+.cab-movil__foto {
+  position: absolute; left: 0; right: 0; top: 0; height: 152px; z-index: 0 !important;
+  border-radius: 19px 19px 0 0; overflow: hidden;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 0 H100 V64 C100 74 98 82 94 88 C89 96 81 100 70 100 H4 C1.5 100 0 98.5 0 96 Z' fill='black'/></svg>") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 0 H100 V64 C100 74 98 82 94 88 C89 96 81 100 70 100 H4 C1.5 100 0 98.5 0 96 Z' fill='black'/></svg>") 0 0 / 100% 100% no-repeat;
+}
+.cab-movil__foto .cab-movil__cielo { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* velo de la foto: bruma clarita detrás de "Descubre" y oscuro suave abajo para VILLAVICENCIO */
+.cab-movil__foto::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 40% at 22% 40%, rgba(250, 250, 244, 0.72), rgba(250, 250, 244, 0.32) 50%, rgba(250, 250, 244, 0) 82%),
+    linear-gradient(180deg, rgba(15, 35, 26, 0.36) 0%, rgba(15, 35, 26, 0.2) 40%, rgba(15, 35, 26, 0.42) 100%);
+}
+/* hojitas en las esquinas de abajo de la tarjeta (detrás de los filtros) */
+.cab-movil__hojas { position: absolute; width: 54px; height: 62px; bottom: -10px; z-index: 1 !important; pointer-events: none; overflow: visible; }
+.cab-movil__hojas--izq { left: -16px; }
+.cab-movil__hojas--der { right: -16px; transform: scaleX(-1); }
+/* filtros: dentro de la franja transparente de la tarjeta */
+.movil .barra-cat {
+  top: calc(var(--arriba) + 10px + 158px); left: 15px; right: 15px; z-index: 4;
+  padding: 0 10px; gap: 6px; border-radius: 0 0 19px 19px; align-items: center; height: 52px;
+}
+.movil .barra-cat .chip { height: 38px; background: rgba(255, 255, 255, 0.82); box-shadow: 0 2px 8px rgba(20, 50, 30, 0.12); }
+.movil .controles { top: calc(232px + var(--arriba)); }
+/* hojitas dentro de la tarjeta, en las esquinas de abajo de la franja */
+.movil .cab-movil { overflow: hidden; }
+.cab-movil__hojas { width: 62px; height: 72px; bottom: -8px; }
+.cab-movil__hojas--izq { left: -10px; }
+.cab-movil__hojas--der { right: -10px; }
+/* espacio en las esquinas para que las hojitas se vean; los filtros se desvanecen suave en los bordes */
+.movil .barra-cat {
+  padding: 0 34px 0 32px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%);
+}
+.cab-movil__hojas { width: 60px; height: 70px; bottom: -6px; }
+.cab-movil__hojas--izq { left: -12px; }
+.cab-movil__hojas--der { right: -12px; }
+.cab-movil__hojas { width: 50px; height: 56px; bottom: -4px; }
+.cab-movil__hojas--izq { left: -4px; }
+.cab-movil__hojas--der { right: -4px; }
+
+/* ─── Franja de filtros transparente (se ve el mapa) y filtros estilo burbuja ─── */
+.movil .cab-movil {
+  background: rgba(236, 244, 228, 0.16);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+.movil .barra-cat .chip,
+.movil .barra-cat .boton-redondo {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 8px rgba(255, 255, 255, 0.28),
+    0 4px 12px rgba(20, 50, 30, 0.16);
+  backdrop-filter: blur(6px) saturate(1.3); -webkit-backdrop-filter: blur(6px) saturate(1.3);
+  color: #173a24;
+}
+.movil .barra-cat .chip.chip--activo {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.5) 100%);
+  border: 1.5px solid var(--guadua);
+}
+
+/* ─── Foto de la tarjeta como en la referencia: con margen dentro del marco, esquinas redondas,
+       borde de abajo en curva suave que sube a la derecha y rayita blanca siguiendo el borde ─── */
+.cab-movil__marco-foto {
+  position: absolute; left: 6px; right: 6px; top: 6px; height: 146px; z-index: 0 !important;
+  filter: drop-shadow(0 3px 7px rgba(10, 30, 18, 0.24));
+}
+.cab-movil__marco-foto .cab-movil__foto {
+  position: absolute; inset: 0; height: auto; border-radius: 0;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 333 146' preserveAspectRatio='none'><path d='M0 18 Q0 0 18 0 H315 Q333 0 333 18 V112 C333 123 327 129 316 130.5 C268 136 205 146 128 146 H20 Q0 146 0 126 Z' fill='black'/></svg>") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 333 146' preserveAspectRatio='none'><path d='M0 18 Q0 0 18 0 H315 Q333 0 333 18 V112 C333 123 327 129 316 130.5 C268 136 205 146 128 146 H20 Q0 146 0 126 Z' fill='black'/></svg>") 0 0 / 100% 100% no-repeat;
+}
+.cab-movil__marco-foto::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 333 146' preserveAspectRatio='none'><path d='M0 18 Q0 0 18 0 H315 Q333 0 333 18 V112 C333 123 327 129 316 130.5 C268 136 205 146 128 146 H20 Q0 146 0 126 Z' fill='none' stroke='white' stroke-opacity='0.9' stroke-width='2.2'/></svg>") 0 0 / 100% 100% no-repeat;
+}
+/* textos dentro de la foto */
+.movil .cab-movil .cab-movil__fila { top: 14px; left: 14px; right: 14px; }
+.movil .cab-movil .cab-movil__titulo { top: 58px; left: 22px; }
+/* puntitos abajo a la izquierda de la foto */
+.cab-movil__puntos { position: absolute; left: 24px; top: 134px; display: flex; gap: 6px; z-index: 2; }
+.cab-movil__puntos i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.cab-movil__puntos i:first-child { background: #fff; }
+/* hojitas más grandes, montadas sobre las esquinas de abajo de la foto */
+.cab-movil__hojas { width: 70px; height: 80px; bottom: -6px; z-index: 3 !important; }
+.cab-movil__hojas--izq { left: -8px; }
+.cab-movil__hojas--der { right: -8px; }
+/* franja de los filtros: vidrio verde clarito, se sigue viendo el mapa */
+.movil .cab-movil { background: rgba(232, 242, 222, 0.3); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+
+/* "Atardecer" como el botón de la referencia: pastilla verde oscura sólida con texto blanco */
+.movil .cab-movil .chip-vidrio {
+  height: 32px; padding: 0 14px 0 11px; gap: 7px;
+  background: #2f5a3a; border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: #fff; font-size: 12px; font-weight: 600;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
