@@ -157,7 +157,8 @@ export function pedirUbicacion() {
 }
 // Recuerda en este celular qué respondió la persona a "Activar ubicación": 'si' o 'no'.
 // Así la ventana sale una sola vez y no cada vez que entra.
-const CLAVE_UBICACION = 'findea-ubicacion';
+// (v2: la ventana vuelve a salir una vez para quienes respondieron en las pruebas)
+const CLAVE_UBICACION = 'findea-ubicacion-v2';
 export function respuestaUbicacion() {
   try {
     return localStorage.getItem(CLAVE_UBICACION);

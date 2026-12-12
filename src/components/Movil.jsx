@@ -131,7 +131,14 @@ export function PopupUbicacion() {
     const alTerminarBienvenida = () => {
       if (ubicacionActual()) return;
       const respuesta = respuestaUbicacion();
-      if (respuesta === 'si') pedirUbicacion(); // ya la activó antes: se toma sola
+      if (respuesta === 'si') {
+        // Ya la activó antes: se toma sola. Si ahora no se puede (permiso quitado o sin señal), avisa cómo arreglarlo.
+        pedirUbicacion().then((p) => {
+          if (p) return;
+          const e = estadoDeUbicacion();
+          setVista(e === 'denegada' || e === 'sin-soporte' ? 'pasos' : 'sin-senal');
+        });
+      }
       else if (respuesta !== 'no' && !['ok', 'buscando'].includes(estadoDeUbicacion())) setVista('preguntar');
     };
     window.addEventListener('findea:bienvenida-fin', alTerminarBienvenida);
