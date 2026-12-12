@@ -76,6 +76,15 @@ export default function App() {
     };
   }, []);
 
+  // Celular: las tarjetas entran con animación apenas se va la bienvenida
+  const [entro, setEntro] = useState(() => Boolean(window.__findeaBienvenidaFin));
+  useEffect(() => {
+    if (entro) return undefined;
+    const marcar = () => setEntro(true);
+    window.addEventListener('findea:bienvenida-fin', marcar);
+    return () => window.removeEventListener('findea:bienvenida-fin', marcar);
+  }, [entro]);
+
   // Distancia y tiempo en carro a cada lugar, desde tu ubicación (o desde el centro)
   useEffect(() => {
     let vigente = true;
@@ -126,7 +135,7 @@ export default function App() {
     () =>
       esEscritorio
         ? { top: 90, bottom: 380, left: 80, right: 120 }
-        : { top: 240, bottom: 250, left: 40, right: 175 },
+        : { top: 205, bottom: 230, left: 40, right: 175 },
     [esEscritorio]
   );
 
@@ -185,7 +194,7 @@ export default function App() {
   }
 
   return (
-    <div className="movil">
+    <div className={`movil ${entro ? 'movil--entro' : ''}`}>
       {/* Franjitas del color del mapa pegadas al borde de arriba y de abajo: Safari de iPhone
           toma de aquí el color para la zona de la hora y la barra de abajo */}
       <div className="movil__borde movil__borde--arriba" aria-hidden="true" />

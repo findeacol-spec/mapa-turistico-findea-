@@ -128,6 +128,7 @@ export function PopupUbicacion() {
   // null (cerrada) | 'preguntar' | 'buscando' | 'listo' | 'pasos' | 'sin-senal'
   const [vista, setVista] = useState(null);
   useEffect(() => {
+    let espera = 0;
     const alTerminarBienvenida = () => {
       if (ubicacionActual()) return;
       const respuesta = respuestaUbicacion();
@@ -139,7 +140,9 @@ export function PopupUbicacion() {
           setVista(e === 'denegada' || e === 'sin-soporte' ? 'pasos' : 'sin-senal');
         });
       }
-      else if (respuesta !== 'no' && !['ok', 'buscando'].includes(estadoDeUbicacion())) setVista('preguntar');
+      // Espera a que entren las tarjetas para que se vea la animación antes de la ventana
+      else if (respuesta !== 'no' && !['ok', 'buscando'].includes(estadoDeUbicacion()))
+        espera = setTimeout(() => !ubicacionActual() && setVista('preguntar'), 1600);
     };
     window.addEventListener('findea:bienvenida-fin', alTerminarBienvenida);
     if (window.__findeaBienvenidaFin) alTerminarBienvenida();
@@ -151,6 +154,7 @@ export function PopupUbicacion() {
       if (e === 'ok') setVista((v) => (v && v !== 'listo' ? 'listo' : v));
     });
     return () => {
+      clearTimeout(espera);
       quitar();
       window.removeEventListener('findea:bienvenida-fin', alTerminarBienvenida);
       window.removeEventListener('findea:ayuda-ubicacion', ayuda);
