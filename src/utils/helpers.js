@@ -109,6 +109,7 @@ function metrosEntre([lng1, lat1], [lng2, lat2]) {
 function guardarPosicion({ coords }) {
   const p = [coords.longitude, coords.latitude];
   cambiarEstado('ok');
+  guardarRespuestaUbicacion('si');
   // Solo avisa la primera vez o si la persona se movió más de 150 m (así no se recalculan las rutas a cada rato)
   if (miUbicacion && metrosEntre(miUbicacion, p) < 150) return;
   miUbicacion = p;
@@ -153,6 +154,23 @@ export function pedirUbicacion() {
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
     );
   });
+}
+// Recuerda en este celular qué respondió la persona a "Activar ubicación": 'si' o 'no'.
+// Así la ventana sale una sola vez y no cada vez que entra.
+const CLAVE_UBICACION = 'findea-ubicacion';
+export function respuestaUbicacion() {
+  try {
+    return localStorage.getItem(CLAVE_UBICACION);
+  } catch {
+    return null;
+  }
+}
+export function guardarRespuestaUbicacion(valor) {
+  try {
+    localStorage.setItem(CLAVE_UBICACION, valor);
+  } catch {
+    /* sin almacenamiento disponible */
+  }
 }
 // Si la persona ya dio permiso antes, toma la ubicación sin volver a preguntar.
 // Si lo activa después desde los ajustes, la toma apenas el navegador avise.

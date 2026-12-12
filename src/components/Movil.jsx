@@ -3,7 +3,16 @@ import Icono from './Icono.jsx';
 import { ArteLugar } from './Ilustraciones.jsx';
 import FondoCabecera from './FondoCabecera.jsx';
 import { CATEGORIAS, LUGARES } from '../data/lugares.js';
-import { distanciaTexto, formatoKm, estadoDeUbicacion, alCambiarEstadoUbicacion, pedirUbicacion } from '../utils/helpers.js';
+import {
+  distanciaTexto,
+  formatoKm,
+  estadoDeUbicacion,
+  alCambiarEstadoUbicacion,
+  pedirUbicacion,
+  ubicacionActual,
+  respuestaUbicacion,
+  guardarRespuestaUbicacion,
+} from '../utils/helpers.js';
 import { DEFS_HOJAS, RAMO_IZQUIERDO, RAMO_DERECHO } from './hojasAcuarela.js';
 import { irAlHotel, irAMiUbicacion } from './Mapa.jsx';
 
@@ -110,82 +119,138 @@ export function BarraCategorias({ categoria, onCategoria, busqueda, onBusqueda, 
   );
 }
 
-// Aviso de ubicación: dice si se está buscando, si no hay permiso o si no hay señal, y cómo arreglarlo.
-// Las rutas, km y minutos salen de donde esté la persona; sin ubicación salen del centro.
+// Ventana "Activar ubicación": sale UNA sola vez, la primera vez que la persona entra en ese celular.
+// Al tocar "Activar ubicación" el celular muestra su propia pregunta y la persona toca "Permitir".
+// Si dice que no, no se vuelve a preguntar; el botón de ubicación del mapa la vuelve a abrir con los pasos.
 const ES_IPHONE = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const EN_APP = /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent); // navegador dentro de Instagram/Facebook
-export function AvisoUbicacion() {
-  const [estado, setEstado] = useState(estadoDeUbicacion);
-  const [cerrado, setCerrado] = useState(false);
-  const [pasos, setPasos] = useState(false);
+export function PopupUbicacion() {
+  // null (cerrada) | 'preguntar' | 'buscando' | 'listo' | 'pasos' | 'sin-senal'
+  const [vista, setVista] = useState(null);
   useEffect(() => {
-    const quitar = alCambiarEstadoUbicacion((e) => {
-      setEstado(e);
-      if (e !== 'ok') setCerrado(false);
-    });
-    const abrir = () => {
-      setCerrado(false);
-      setPasos(true);
+    const alTerminarBienvenida = () => {
+      if (ubicacionActual()) return;
+      const respuesta = respuestaUbicacion();
+      if (respuesta === 'si') pedirUbicacion(); // ya la activó antes: se toma sola
+      else if (respuesta !== 'no' && !['ok', 'buscando'].includes(estadoDeUbicacion())) setVista('preguntar');
     };
-    window.addEventListener('findea:ayuda-ubicacion', abrir);
+    window.addEventListener('findea:bienvenida-fin', alTerminarBienvenida);
+    if (window.__findeaBienvenidaFin) alTerminarBienvenida();
+    // El botón de ubicación del mapa no pudo ubicar: se abre con los pasos para activarla
+    const ayuda = () =>
+      setVista(EN_APP || ['denegada', 'sin-soporte'].includes(estadoDeUbicacion()) ? 'pasos' : 'sin-senal');
+    window.addEventListener('findea:ayuda-ubicacion', ayuda);
+    const quitar = alCambiarEstadoUbicacion((e) => {
+      if (e === 'ok') setVista((v) => (v && v !== 'listo' ? 'listo' : v));
+    });
     return () => {
       quitar();
-      window.removeEventListener('findea:ayuda-ubicacion', abrir);
+      window.removeEventListener('findea:bienvenida-fin', alTerminarBienvenida);
+      window.removeEventListener('findea:ayuda-ubicacion', ayuda);
     };
   }, []);
-  if (cerrado || estado === 'ok' || estado === 'pendiente') return null;
+  useEffect(() => {
+    if (vista !== 'listo') return undefined;
+    const t = setTimeout(() => setVista(null), 1600);
+    return () => clearTimeout(t);
+  }, [vista]);
 
-  if (estado === 'buscando') {
-    return (
-      <div className="aviso-ubi aviso-ubi--buscando" role="status">
-        <span className="aviso-ubi__pulso" />
-        Buscando tu ubicación…
-      </div>
-    );
-  }
-  const titulo =
-    estado === 'denegada'
-      ? 'Activa tu ubicación para ver las rutas desde donde estás'
-      : estado === 'sin-soporte' || EN_APP
-        ? 'Abre el mapa en Safari o Chrome para usar tu ubicación'
-        : 'No pudimos encontrar tu ubicación';
+  if (!vista) return null;
+  const activar = async () => {
+    if (EN_APP) return setVista('pasos');
+    setVista('buscando');
+    const p = await pedirUbicacion();
+    if (p) return setVista('listo');
+    const estado = estadoDeUbicacion();
+    if (estado === 'denegada' || estado === 'sin-soporte') {
+      guardarRespuestaUbicacion('no');
+      setVista('pasos');
+    } else setVista('sin-senal');
+  };
+  const ahoraNo = () => {
+    guardarRespuestaUbicacion('no');
+    setVista(null);
+  };
+
   return (
-    <div className="aviso-ubi" role="alert">
-      <div className="aviso-ubi__fila">
-        <span className="aviso-ubi__icono"><Icono nombre="ubicacion" size={18} color="#fff" /></span>
-        <p className="aviso-ubi__texto">
-          {titulo}
-          <small>Mientras tanto, las distancias salen desde el centro de Villavicencio.</small>
-        </p>
-        <button className="aviso-ubi__cerrar" aria-label="Cerrar aviso" onClick={() => setCerrado(true)}>
-          <Icono nombre="cerrar" size={16} color="#fff" />
-        </button>
-      </div>
-      {pasos && (
-        <ol className="aviso-ubi__pasos">
-          {EN_APP ? (
-            <li>Toca los tres puntos (⋯) arriba y escoge «Abrir en el navegador».</li>
-          ) : ES_IPHONE ? (
-            <>
-              <li>Toca el botón a la izquierda de la dirección (☰ o «aA») → <b>Configuración del sitio web</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>
-              <li>Si no aparece: <b>Ajustes</b> del iPhone → <b>Privacidad y seguridad</b> → <b>Localización</b> (activada) → <b>Sitios web de Safari</b> → <b>Al usar la app</b>.</li>
-            </>
-          ) : (
-            <>
-              <li>Toca el ícono a la izquierda de la dirección → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>
-              <li>Revisa que la <b>ubicación del celular</b> esté prendida (desliza el menú de arriba).</li>
-            </>
-          )}
-        </ol>
-      )}
-      <div className="aviso-ubi__botones">
-        <button className="aviso-ubi__boton aviso-ubi__boton--claro" onClick={() => pedirUbicacion()}>
-          Reintentar
-        </button>
-        {!pasos && (
-          <button className="aviso-ubi__boton" onClick={() => setPasos(true)}>
-            Cómo activarla
-          </button>
+    <div className="popup-ubi" role="dialog" aria-modal="true" aria-labelledby="popup-ubi-titulo">
+      <div className="popup-ubi__tarjeta">
+        <div className={`popup-ubi__icono ${vista === 'buscando' ? 'popup-ubi__icono--buscando' : ''}`}>
+          <span className="popup-ubi__onda" />
+          <span className="popup-ubi__onda popup-ubi__onda--2" />
+          <span className="popup-ubi__circulo">
+            <Icono nombre="ubicacion" size={26} color="#fff" grosor={2.2} />
+          </span>
+        </div>
+
+        {vista === 'preguntar' && (
+          <>
+            <h2 id="popup-ubi-titulo" className="popup-ubi__titulo">¿Activamos tu ubicación?</h2>
+            <p className="popup-ubi__texto">
+              Así te mostramos la ruta, los km y los minutos <b>desde donde estás</b> hasta cada lugar.
+            </p>
+            <button className="popup-ubi__boton" onClick={activar}>
+              <Icono nombre="ubicacion" size={18} color="#b5d48c" grosor={2.2} /> Activar ubicación
+            </button>
+            <button className="popup-ubi__secundario" onClick={ahoraNo}>Ahora no</button>
+            <p className="popup-ubi__nota">Solo te lo preguntamos esta vez.</p>
+          </>
+        )}
+
+        {vista === 'buscando' && (
+          <>
+            <h2 id="popup-ubi-titulo" className="popup-ubi__titulo">Buscando tu ubicación…</h2>
+            <p className="popup-ubi__texto">
+              Si el celular te pregunta, toca <b>«Permitir»</b>.
+            </p>
+          </>
+        )}
+
+        {vista === 'listo' && (
+          <h2 id="popup-ubi-titulo" className="popup-ubi__titulo">¡Listo! Ya sabemos dónde estás</h2>
+        )}
+
+        {vista === 'sin-senal' && (
+          <>
+            <h2 id="popup-ubi-titulo" className="popup-ubi__titulo">No pudimos encontrarte</h2>
+            <p className="popup-ubi__texto">
+              Revisa que la <b>ubicación del celular</b> esté prendida y vuelve a intentar. Mientras tanto, las
+              distancias salen desde el centro de Villavicencio.
+            </p>
+            <button className="popup-ubi__boton" onClick={activar}>Intentar de nuevo</button>
+            <button className="popup-ubi__secundario" onClick={() => setVista(null)}>Cerrar</button>
+          </>
+        )}
+
+        {vista === 'pasos' && (
+          <>
+            <h2 id="popup-ubi-titulo" className="popup-ubi__titulo">Activa tu ubicación así</h2>
+            <ol className="popup-ubi__pasos">
+              {EN_APP ? (
+                <>
+                  <li>Toca los <b>tres puntos (⋯)</b> de arriba.</li>
+                  <li>Escoge <b>«Abrir en el navegador»</b> y ahí toca <b>Permitir</b>.</li>
+                </>
+              ) : ES_IPHONE ? (
+                <>
+                  <li>Toca el botón a la izquierda de la dirección (<b>☰</b> o <b>aA</b>).</li>
+                  <li>Entra a <b>Configuración del sitio web</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>
+                  <li>
+                    Si no te deja: <b>Ajustes</b> del iPhone → <b>Privacidad y seguridad</b> → <b>Localización</b> →{' '}
+                    <b>Sitios web de Safari</b> → <b>Al usar la app</b>.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>Toca el ícono a la izquierda de la dirección (<b>candado</b> o <b>ajustes</b>).</li>
+                  <li>Entra a <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>
+                  <li>Revisa que la <b>ubicación del celular</b> esté prendida (menú de arriba).</li>
+                </>
+              )}
+            </ol>
+            <button className="popup-ubi__boton" onClick={activar}>Ya la activé, intentar</button>
+            <button className="popup-ubi__secundario" onClick={() => setVista(null)}>Cerrar</button>
+          </>
         )}
       </div>
     </div>

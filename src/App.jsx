@@ -11,7 +11,7 @@ import {
   alCambiarUbicacion,
   ubicacionSiYaHayPermiso,
 } from './utils/helpers.js';
-import { CabeceraMovil, BarraCategorias, ControlesMapa, HojaLugares, AvisoUbicacion } from './components/Movil.jsx';
+import { CabeceraMovil, BarraCategorias, ControlesMapa, HojaLugares, PopupUbicacion } from './components/Movil.jsx';
 import FichaLugar from './components/FichaLugar.jsx';
 import { VistaPlanes, VistaGuardados, VistaHotel } from './components/Vistas.jsx';
 import { PanelEscritorio, TarjetaSeleccion, ChipAtardecer } from './components/Escritorio.jsx';
@@ -58,8 +58,9 @@ export default function App() {
   useEffect(() => {
     const quitar = alCambiarUbicacion(setMiUbicacion);
     ubicacionSiYaHayPermiso();
-    // Apenas se va la bienvenida, pide la ubicación (el navegador pregunta solo la primera vez)
-    const pedir = () => !ubicacionActual() && pedirUbicacion();
+    // En el computador, apenas se va la bienvenida pide la ubicación.
+    // En el celular lo hace la ventana "Activar ubicación" (sale una sola vez).
+    const pedir = () => esEscritorio && !ubicacionActual() && pedirUbicacion();
     window.addEventListener('findea:bienvenida-fin', pedir);
     // Al terminar la bienvenida, las barras del celular toman el color del mapa
     const pintarBarras = () => pintarBarrasNavegador();
@@ -207,7 +208,7 @@ export default function App() {
           total={LUGARES.length}
         />
         <ControlesMapa mapaRef={mapaRef} />
-        <AvisoUbicacion />
+        <PopupUbicacion />
         <HojaLugares
           lugares={lugares.map(info)}
           seleccionado={seleccionado}
