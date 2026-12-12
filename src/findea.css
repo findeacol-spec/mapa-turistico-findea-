@@ -849,3 +849,11 @@ body, button, input { font-family: var(--sans); }
   .movil--entro .cab-movil .cab-movil__titulo, .movil--entro .hoja .carrusel .tarjeta--guia { animation: none; }
 }
 .movil .hoja .hoja__planes { top: -54px; }
+
+/* Botón del ojito (ver el mapa inclinado / desde arriba) */
+.controles .boton-perspectiva svg { color: #1f4a2b; transition: transform 0.4s var(--suave); }
+.controles .boton-perspectiva--activo { background: #1f4a2b; border-color: #1f4a2b; }
+.controles .boton-perspectiva--activo svg { color: #b5d48c; transform: scaleY(0.75); }
+.controles .boton-perspectiva svg { stroke: #1f4a2b; }
+.controles .boton-perspectiva--activo svg { stroke: #b5d48c; }
+.controles .boton-perspectiva--activo:hover { background: #1f4a2b; }

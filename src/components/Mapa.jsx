@@ -12,7 +12,8 @@ const ESTILO = 'https://tiles.openfreemap.org/styles/positron';
 // Mapa de respaldo (también gratis y sin cuenta) por si el principal no responde
 const ESTILO_RESPALDO = 'https://tiles.versatiles.org/assets/styles/colorful/style.json';
 
-// Inclinación del mapa (grados): 0 = visto desde arriba; 50 = en perspectiva, como "acostado".
+// Inclinación del mapa (grados) al tocar el botón del ojito: 0 = visto desde arriba; 50 = en perspectiva, "acostado".
+// Al entrar se ve desde arriba.
 const INCLINACION = 50;
 
 // Estilos del mapa. Para cambiar de estilo, cambia la letra de ESTILO_MAPA ('A', 'B' o 'G').
@@ -308,7 +309,6 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
       // Vista inicial: el hotel y todos los lugares
       center: HOTEL.coords,
       zoom: 11,
-      pitch: INCLINACION,
       maxPitch: 70,
       attributionControl: false,
       dragRotate: false,
@@ -319,7 +319,7 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     const todos = limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]);
     let entro = false;
     const vistaLejana = () => {
-      m.fitBounds(todos, { padding: paddingSeguro(m, paddingRef.current), duration: 0, pitch: INCLINACION });
+      m.fitBounds(todos, { padding: paddingSeguro(m, paddingRef.current), duration: 0 });
       m.jumpTo({ zoom: m.getZoom() - 2.4, center: HOTEL.coords });
     };
     vistaLejana();
@@ -327,7 +327,7 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
       if (entro) return;
       entro = true;
       contenedor.current?.classList.add('mapa--entrada');
-      m.fitBounds(todos, { padding: paddingSeguro(m, paddingRef.current), duration: 2600, curve: 1.5, essential: true, pitch: INCLINACION });
+      m.fitBounds(todos, { padding: paddingSeguro(m, paddingRef.current), duration: 2600, curve: 1.5, essential: true });
     };
     window.addEventListener('findea:bienvenida-fin', vueloEntrada);
     if (window.__findeaBienvenidaFin) setTimeout(vueloEntrada, 300); // la bienvenida se fue antes de que el mapa cargara
@@ -471,6 +471,10 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     m.on('move', () => acomodar.current());
     m.on('resize', () => acomodar.current());
     m.on('click', () => alClic.current?.(null));
+    // Avisa al botón del ojito si el mapa quedó inclinado o desde arriba
+    m.on('pitchend', () =>
+      window.dispatchEvent(new CustomEvent('findea:perspectiva', { detail: m.getPitch() > 5 }))
+    );
 
     mapa.current = m;
     // La primera vez que llega la ubicación, el mapa va hasta donde está la persona (si no está viendo un lugar)
@@ -579,6 +583,11 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
 }
 
 // Controles que usan el mapa desde fuera
+// Botón del ojito: cambia entre ver el mapa desde arriba y verlo inclinado (en perspectiva)
+export function cambiarPerspectiva(m) {
+  if (!m) return;
+  m.easeTo({ pitch: m.getPitch() > 5 ? 0 : INCLINACION, duration: 900 });
+}
 export function irAlHotel(m) {
   m?.flyTo({ center: HOTEL.coords, zoom: 13, duration: 900 });
 }
@@ -602,8 +611,8 @@ function encuadrarUsuario(m, p, padding) {
   const [hlng, hlat] = HOTEL.coords;
   const km = Math.hypot((lng - hlng) * 111 * Math.cos((lat * Math.PI) / 180), (lat - hlat) * 111);
   if (km > 600) return; // muy lejos (otro país): no se mueve el mapa del Llano
-  if (km < 25) m.easeTo({ center: p, zoom: 13.5, padding, pitch: INCLINACION, duration: 1200 });
-  else m.fitBounds(limitesDe([p, HOTEL.coords]), { padding, maxZoom: 12, pitch: INCLINACION, duration: 1400 });
+  if (km < 25) m.easeTo({ center: p, zoom: 13.5, padding, duration: 1200 });
+  else m.fitBounds(limitesDe([p, HOTEL.coords]), { padding, maxZoom: 12, duration: 1400 });
 }
 // Muestra el punto azul de "estás aquí" cada vez que se conoce la ubicación.
 // La primera vez que llega, lleva el mapa hasta ahí (alEncuadrar da el margen, o null para no moverlo).

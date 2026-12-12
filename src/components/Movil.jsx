@@ -14,7 +14,7 @@ import {
   guardarRespuestaUbicacion,
 } from '../utils/helpers.js';
 import { DEFS_HOJAS, RAMO_IZQUIERDO, RAMO_DERECHO } from './hojasAcuarela.js';
-import { irAlHotel, irAMiUbicacion } from './Mapa.jsx';
+import { irAlHotel, irAMiUbicacion, cambiarPerspectiva } from './Mapa.jsx';
 
 const NOMBRE_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre]));
 
@@ -272,6 +272,13 @@ export function PopupUbicacion() {
 }
 
 export function ControlesMapa({ mapaRef, escritorio = false }) {
+  // ¿El mapa está inclinado? (lo avisa el mapa, también si la persona lo inclina con dos dedos)
+  const [inclinado, setInclinado] = useState(false);
+  useEffect(() => {
+    const alCambiar = (e) => setInclinado(e.detail);
+    window.addEventListener('findea:perspectiva', alCambiar);
+    return () => window.removeEventListener('findea:perspectiva', alCambiar);
+  }, []);
   return (
     <div className={`controles ${escritorio ? 'controles--escritorio' : ''}`}>
       {escritorio && (
@@ -289,6 +296,15 @@ export function ControlesMapa({ mapaRef, escritorio = false }) {
       </button>
       <button className="boton-redondo" aria-label="Mi ubicación" onClick={() => irAMiUbicacion(mapaRef.current)}>
         <Icono nombre="ubicacion" size={20} />
+      </button>
+      <button
+        className={`boton-redondo boton-perspectiva ${inclinado ? 'boton-perspectiva--activo' : ''}`}
+        aria-label={inclinado ? 'Ver el mapa desde arriba' : 'Ver el mapa inclinado'}
+        aria-pressed={inclinado}
+        title={inclinado ? 'Ver desde arriba' : 'Ver inclinado'}
+        onClick={() => cambiarPerspectiva(mapaRef.current)}
+      >
+        <Icono nombre="ojo" size={20} grosor={2} />
       </button>
     </div>
   );
