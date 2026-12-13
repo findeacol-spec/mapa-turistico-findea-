@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import CollageRasgado from './CollageRasgado.jsx';
 
 // ─────────────────────────────────────────────────────────────
 //  Bienvenida de Findea: "el mapa Findea se dibuja"
-//  Un mapa ilustrado de marca (no es ningún lugar real): líneas de relieve,
-//  pines dorados, rutas turquesa y el flamenco dentro de una brújula.
+//  De fondo, un collage de 6 videos en papel rasgado (CollageRasgado.jsx); en el centro el verde
+//  de Findea con líneas de relieve, y encima los pines dorados, las rutas turquesa y el flamenco en la brújula.
 //  Sirve para cualquier destino donde esté Findea.
 //  Al irse avisa al mapa ('findea:bienvenida-fin') para que haga el vuelo de entrada.
 // ─────────────────────────────────────────────────────────────
@@ -72,7 +73,8 @@ function rutaCurva([x1, y1], [x2, y2], curva) {
   return `M${x1},${y1} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2},${y2}`;
 }
 
-function MapaIlustrado() {
+// capa 'fondo': el verde con relieve (va debajo del collage) · capa 'encima': rutas y pines (van sobre los videos)
+function MapaIlustrado({ capa }) {
   const relieve = useMemo(
     () =>
       CERROS.flatMap((c, ci) =>
@@ -87,58 +89,64 @@ function MapaIlustrado() {
 
   return (
     <svg className="intro__mapa" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id="intro-luz" cx="50%" cy="48%" r="55%">
-          <stop offset="0%" stopColor="#2b5a45" />
-          <stop offset="60%" stopColor="#163526" />
-          <stop offset="100%" stopColor="#0b1d14" />
-        </radialGradient>
-        <pattern id="intro-cuadricula" width="50" height="50" patternUnits="userSpaceOnUse">
-          <path d="M50 0H0V50" fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
-        </pattern>
-      </defs>
+      {capa === 'fondo' ? (
+        <>
+          <defs>
+            <radialGradient id="intro-luz" cx="50%" cy="48%" r="55%">
+              <stop offset="0%" stopColor="#2b5a45" />
+              <stop offset="60%" stopColor="#163526" />
+              <stop offset="100%" stopColor="#0b1d14" />
+            </radialGradient>
+            <pattern id="intro-cuadricula" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M50 0H0V50" fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
+            </pattern>
+          </defs>
 
-      <rect width="1000" height="1000" fill="url(#intro-luz)" />
-      <rect className="intro__cuadricula" width="1000" height="1000" fill="url(#intro-cuadricula)" />
+          <rect width="1000" height="1000" fill="url(#intro-luz)" />
+          <rect className="intro__cuadricula" width="1000" height="1000" fill="url(#intro-cuadricula)" />
 
-      {/* Líneas de relieve que se dibujan solas */}
-      <g fill="none" strokeLinecap="round">
-        {relieve.map((l, i) => (
-          <path
-            key={i}
-            className={`intro__relieve ${l.fuerte ? 'intro__relieve--fuerte' : ''}`}
-            d={l.d}
-            pathLength="1"
-            style={{ animationDelay: `${l.retraso}s` }}
-          />
-        ))}
-      </g>
-
-      {/* Rutas punteadas: una línea sólida invisible hace de "máscara" que va descubriendo los puntos */}
-      {RUTAS.map(([a, b, c], i) => {
-        const d = rutaCurva(PINES[a], PINES[b], c);
-        return (
-          <g key={i}>
-            <mask id={`intro-ruta-${i}`} maskUnits="userSpaceOnUse">
-              <path d={d} pathLength="1" className="intro__ruta-mascara" style={{ animationDelay: `${1.3 + i * 0.32}s` }} />
-            </mask>
-            <path d={d} className="intro__ruta-brillo" mask={`url(#intro-ruta-${i})`} />
-            <path d={d} className="intro__ruta" mask={`url(#intro-ruta-${i})`} />
+          {/* Líneas de relieve que se dibujan solas */}
+          <g fill="none" strokeLinecap="round">
+            {relieve.map((l, i) => (
+              <path
+                key={i}
+                className={`intro__relieve ${l.fuerte ? 'intro__relieve--fuerte' : ''}`}
+                d={l.d}
+                pathLength="1"
+                style={{ animationDelay: `${l.retraso}s` }}
+              />
+            ))}
           </g>
-        );
-      })}
+        </>
+      ) : (
+        <>
+          {/* Rutas punteadas: una línea sólida invisible hace de "máscara" que va descubriendo los puntos */}
+          {RUTAS.map(([a, b, c], i) => {
+            const d = rutaCurva(PINES[a], PINES[b], c);
+            return (
+              <g key={i}>
+                <mask id={`intro-ruta-${i}`} maskUnits="userSpaceOnUse">
+                  <path d={d} pathLength="1" className="intro__ruta-mascara" style={{ animationDelay: `${1.3 + i * 0.32}s` }} />
+                </mask>
+                <path d={d} className="intro__ruta-brillo" mask={`url(#intro-ruta-${i})`} />
+                <path d={d} className="intro__ruta" mask={`url(#intro-ruta-${i})`} />
+              </g>
+            );
+          })}
 
-      {/* Pines dorados que caen uno a uno */}
-      {PINES.map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          <g className="intro__pin" style={{ animationDelay: `${0.9 + i * 0.28}s` }}>
-            <ellipse className="intro__pin-sombra" cx="0" cy="2" rx="9" ry="3.5" />
-            <circle className="intro__pin-onda" cx="0" cy="0" r="10" style={{ animationDelay: `${1.4 + i * 0.28}s` }} />
-            <path d="M0 0 C-4 -9 -14 -16 -14 -27 A14 14 0 1 1 14 -27 C14 -16 4 -9 0 0Z" className="intro__pin-gota" />
-            <circle cx="0" cy="-27" r="5.2" className="intro__pin-punto" />
-          </g>
-        </g>
-      ))}
+          {/* Pines dorados que caen uno a uno */}
+          {PINES.map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y})`}>
+              <g className="intro__pin" style={{ animationDelay: `${0.9 + i * 0.28}s` }}>
+                <ellipse className="intro__pin-sombra" cx="0" cy="2" rx="9" ry="3.5" />
+                <circle className="intro__pin-onda" cx="0" cy="0" r="10" style={{ animationDelay: `${1.4 + i * 0.28}s` }} />
+                <path d="M0 0 C-4 -9 -14 -16 -14 -27 A14 14 0 1 1 14 -27 C14 -16 4 -9 0 0Z" className="intro__pin-gota" />
+                <circle cx="0" cy="-27" r="5.2" className="intro__pin-punto" />
+              </g>
+            </g>
+          ))}
+        </>
+      )}
     </svg>
   );
 }
@@ -229,8 +237,10 @@ export default function Bienvenida() {
       style={{ '--duracion': `${DURACION - 2200}ms` }}
     >
       <div className="intro__escena">
-        <MapaIlustrado />
+        <MapaIlustrado capa="fondo" />
+        <CollageRasgado />
         <div className="intro__vineta" aria-hidden="true" />
+        <MapaIlustrado capa="encima" />
       </div>
 
       <div className="intro__contenido">
