@@ -232,3 +232,14 @@
 /* Textos sobre los videos: sombrita para que se lean siempre */
 .intro__lema, .intro__mensaje { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.5); }
 .intro__barra { box-shadow: 0 0 8px rgba(0, 0, 0, 0.35); }
+
+/* ─── iPhone (Safari): que el collage llegue también detrás de la hora y de la barra de abajo ───
+   Safari de iOS 26 no dibuja lo que es "fixed" detrás de sus barras (las rellena de un color),
+   pero sí dibuja el contenido normal de la página. Por eso en iPhone la bienvenida va
+   "absolute" desde el borde de arriba y del alto completo de la pantalla. */
+html.con-bienvenida, html.con-bienvenida body { overflow: hidden; }
+@supports (-webkit-touch-callout: none) {
+  .intro { position: absolute; top: 0; left: 0; right: 0; bottom: auto; height: 100vh; height: 100lvh; }
+  /* El botón sí va fijo: así queda encima de la barra de Safari y no detrás */
+  .intro__entrar { position: fixed; }
+}

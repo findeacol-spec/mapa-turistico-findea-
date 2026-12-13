@@ -214,6 +214,17 @@ export default function Bienvenida() {
     setTimeout(() => setVisible(false), 1000);
   };
 
+  // Mientras está la bienvenida: la página no se mueve y las barras del celular van oscuras
+  // (al terminar, el mapa les vuelve a poner su color verde claro)
+  useEffect(() => {
+    if (!visible) return undefined;
+    document.documentElement.classList.add('con-bienvenida');
+    document.documentElement.style.background = '#0b1d14';
+    document.body.style.background = '#0b1d14';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b1d14');
+    return () => document.documentElement.classList.remove('con-bienvenida');
+  }, [visible]);
+
   useEffect(() => {
     if (!visible) return;
     const inicio = 900; // los mensajes empiezan cuando ya se ve el mapa

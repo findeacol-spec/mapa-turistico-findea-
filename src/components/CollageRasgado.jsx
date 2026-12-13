@@ -5,12 +5,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 //  Cada pedazo tiene su borde rasgado con la orilla blanca del papel y una sombrita.
 // ─────────────────────────────────────────────────────────────
 
-// Los 6 videos, en el orden de los espacios:
-// 1 arriba izquierda · 2 arriba derecha · 3 medio izquierda · 4 medio derecha · 5 abajo izquierda · 6 abajo derecha.
+// Los 7 videos. En el celular van así:
+// arriba: karts · picada · cabalgata — en el medio: Murad · Cielo y Sazón — abajo: brindis · Patio los Capachos.
 // Son copias livianas (5 s, sin sonido) de los originales que están en public/videos de la bienvenida.
 // "foto" es el primer cuadro: se ve mientras carga el video.
 export const VIDEOS_BIENVENIDA = [
   { video: '/bienvenida/karts.mp4', foto: '/bienvenida/karts.jpg' },
+  { video: '/bienvenida/picada.mp4', foto: '/bienvenida/picada.jpg' },
   { video: '/bienvenida/cabalgata.mp4', foto: '/bienvenida/cabalgata.jpg' },
   { video: '/bienvenida/murad.mp4', foto: '/bienvenida/murad.jpg' },
   { video: '/bienvenida/cielo-sazon.mp4', foto: '/bienvenida/cielo-sazon.jpg' },
@@ -18,35 +19,38 @@ export const VIDEOS_BIENVENIDA = [
   { video: '/bienvenida/patio-capachos.mp4', foto: '/bienvenida/patio-capachos.jpg' },
 ];
 
-// Forma de cada pedazo, en % de la pantalla y en el sentido del reloj.
-// En el celular van en 2 columnas x 3 filas que se montan un poco con su borde rasgado:
-// entre todos cubren la pantalla completa (sin huecos verdes) y cada video se ve casi entero.
-// Se salen un poquito de la pantalla para que el borde rasgado solo se vea hacia adentro.
+// Forma de cada pedazo (uno por video, en el mismo orden), en % de la pantalla y en el sentido del reloj.
+// Cubren la pantalla completa, también detrás de las barras del celular, sin huecos verdes
+// (revisado en varios tamaños de celular y computador). Se montan un poco con su borde rasgado
+// y se salen un poquito de la pantalla para que el rasgado solo se vea hacia adentro.
 const FORMAS = {
   vertical: [
-    [[-4, -4], [60, -4], [57, 7], [61, 17], [63, 27], [40, 28.5], [18, 25], [-4, 28]],
-    [[50, -4], [104, -4], [104, 30], [86, 29], [70, 30], [58, 27], [54, 10]],
-    [[-4, 23], [14, 21.5], [32, 25], [55, 24], [58, 36], [54, 48], [58, 60], [30, 62], [12, 59.5], [-4, 61]],
-    [[49, 24.5], [70, 26], [88, 24], [104, 25.5], [104, 62], [86, 64.5], [66, 63], [47, 64.5], [44, 50], [48, 37]],
-    [[-4, 59], [14, 57.5], [32, 60], [54, 57], [59, 66], [56, 80], [59, 104], [-4, 104]],
-    [[104, 58], [104, 104], [47, 104], [50, 90], [46, 76], [50, 62], [70, 59.5], [86, 61]],
+    [[-4, -4], [40, -4], [37, 8], [41, 18], [40, 29.5], [20, 30.5], [-4, 29]],
+    [[31, -4], [72, -4], [69, 9], [73, 20], [71, 30.5], [50, 31.5], [32, 30], [29, 16], [32, 6]],
+    [[63, -4], [104, -4], [104, 30], [86, 31.5], [70, 30.5], [61, 18], [64, 8]],
+    [[-4, 25], [14, 23.5], [32, 27], [55, 26], [58, 37], [54, 49], [58, 61], [30, 63], [12, 60.5], [-4, 62]],
+    [[49, 26.5], [70, 28], [88, 26], [104, 27.5], [104, 63], [86, 65.5], [66, 64], [47, 65.5], [44, 51], [48, 38]],
+    [[-4, 60], [14, 58.5], [32, 61], [54, 58], [59, 67], [56, 81], [59, 104], [-4, 104]],
+    [[104, 59], [104, 104], [47, 104], [50, 91], [46, 77], [50, 63], [70, 60.5], [86, 62]],
   ],
   // En pantallas anchas (computador): tiras altas rasgadas, que le quedan mejor a los videos verticales.
-  // Orden de izquierda a derecha: karts · Murad · cabalgata · Cielo y Sazón · coctel · Patio.
+  // De izquierda a derecha: karts · Murad · picada · cabalgata · Cielo y Sazón · brindis · Patio.
   horizontal: [
-    [[-4, -4], [21, -4], [18, 30], [22, 62], [19, 104], [-4, 104]],
-    [[33, -4], [54, -4], [51, 35], [55, 70], [52, 104], [32, 104], [34, 60], [31, 25]],
-    [[17, -4], [37, -4], [35, 40], [38, 75], [36, 104], [15, 104], [18, 62], [14, 30]],
-    [[49, -4], [70, -4], [67, 30], [71, 66], [68, 104], [48, 104], [51, 72], [47, 38]],
-    [[65, -4], [86, -4], [83, 40], [87, 70], [84, 104], [64, 104], [67, 64], [63, 28]],
-    [[81, -4], [104, -4], [104, 104], [80, 104], [83, 60], [79, 22]],
+    [[-4, -4], [16, -4], [14, 30], [17, 65], [15, 104], [-4, 104]],
+    [[26, -4], [45, -4], [43, 28], [46, 66], [44, 104], [25, 104], [28, 70], [24, 34]],
+    [[40, -4], [60, -4], [57, 35], [60, 70], [58, 104], [39, 104], [42, 62], [38, 28]],
+    [[12, -4], [31, -4], [29, 38], [32, 72], [30, 104], [11, 104], [13, 60], [10, 25]],
+    [[55, -4], [74, -4], [72, 30], [75, 64], [73, 104], [54, 104], [56, 68], [53, 36]],
+    [[69, -4], [88, -4], [86, 36], [89, 70], [87, 104], [68, 104], [71, 62], [67, 26]],
+    [[83, -4], [104, -4], [104, 104], [82, 104], [85, 58], [81, 24]],
   ],
 };
 
 // Cómo llega cada pedazo al entrar (desde su lado) y cuánto queda girado
 const LLEGADA = [
   { x: -30, y: -50, giro: -0.5 },
-  { x: 30, y: -50, giro: 0.8 },
+  { x: 0, y: -60, giro: 0.6 },
+  { x: 30, y: -50, giro: -0.7 },
   { x: -60, y: 0, giro: 0.9 },
   { x: 60, y: 0, giro: -0.8 },
   { x: -30, y: 50, giro: 0.6 },
