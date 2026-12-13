@@ -13,7 +13,7 @@ import {
 } from './utils/helpers.js';
 import { CabeceraMovil, BarraCategorias, ControlesMapa, HojaLugares, PopupUbicacion } from './components/Movil.jsx';
 import FichaLugar from './components/FichaLugar.jsx';
-import { VistaPlanes, VistaGuardados, VistaHotel } from './components/Vistas.jsx';
+import { VistaPlanes } from './components/Vistas.jsx';
 import { PanelEscritorio, TarjetaSeleccion, ChipAtardecer } from './components/Escritorio.jsx';
 
 function useEsEscritorio() {
@@ -229,10 +229,6 @@ export default function App() {
       </section>
 
       {vista === 'planes' && <VistaPlanes atardecer={atardecer} onAbrirLugar={abrirLugar} onVerMapa={() => setVista('mapa')} />}
-      {vista === 'guardados' && (
-        <VistaGuardados lugares={guardados.map((id) => info(lugarPorId(id))).filter(Boolean)} onAbrirLugar={abrirLugar} />
-      )}
-      {vista === 'hotel' && <VistaHotel />}
 
       {ficha_}
     </div>

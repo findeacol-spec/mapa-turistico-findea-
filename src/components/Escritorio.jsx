@@ -3,8 +3,8 @@ import Icono from './Icono.jsx';
 import { ArteLugar } from './Ilustraciones.jsx';
 import FondoCabecera from './FondoCabecera.jsx';
 import { LineaPlan, TarjetaExperiencia } from './Vistas.jsx';
-import { CATEGORIAS, PLANES, LUGARES, HOTEL } from '../data/lugares.js';
-import { textoOrigen, distanciaTexto, formatoKm, formatoMin, linkGoogleMaps, linkWhatsapp } from '../utils/helpers.js';
+import { CATEGORIAS, PLANES, LUGARES } from '../data/lugares.js';
+import { textoOrigen, distanciaTexto, formatoKm, formatoMin, linkGoogleMaps } from '../utils/helpers.js';
 
 const NOMBRE_CATEGORIA = { ...Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre])), hotel: 'Findea' };
 
@@ -159,19 +159,5 @@ export function ChipAtardecer({ hora }) {
       <Icono nombre="sol" size={16} color="#B8963E" grosor={2} />
       Atardecer hoy · {hora}
     </div>
-  );
-}
-
-export function BotonWhatsappFlotante() {
-  return (
-    <a
-      className="boton-whatsapp boton-whatsapp--flotante"
-      href={linkWhatsapp('Hola Findea, quiero ayuda para armar mi plan en el Llano.')}
-      target="_blank"
-      rel="noreferrer"
-    >
-      <Icono nombre="whatsapp" size={20} color="#0B2E17" grosor={2.2} />
-      ¿Te llevamos? Escríbenos
-    </a>
   );
 }

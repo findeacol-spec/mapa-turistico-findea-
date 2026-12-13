@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Icono from './Icono.jsx';
-import { ArteLugar, Tejido, CieloAtardecer } from './Ilustraciones.jsx';
-import { PLANES, EXPERIENCIA_HOTEL, HOTEL, lugarPorId } from '../data/lugares.js';
-import { distanciaTexto, linkWhatsapp } from '../utils/helpers.js';
+import { Tejido } from './Ilustraciones.jsx';
+import { PLANES, EXPERIENCIA_HOTEL, lugarPorId } from '../data/lugares.js';
+import { linkWhatsapp } from '../utils/helpers.js';
 
 const [HORA_FONDO_CLARO, HORA_FONDO_ATARDECER] = ['#E3F1EF', '#0F231A'];
 
@@ -100,66 +100,6 @@ export function VistaPlanes({ atardecer, onAbrirLugar, onVerMapa }) {
           ))}
         </div>
         <LineaPlan plan={plan} atardecer={atardecer} onAbrirLugar={onAbrirLugar} />
-        <TarjetaExperiencia />
-      </div>
-    </section>
-  );
-}
-
-export function VistaGuardados({ lugares, onAbrirLugar }) {
-  return (
-    <section className="vista">
-      <header className="vista__cabecera vista__cabecera--corta">
-        <span className="script">Tus</span>
-        <h1 className="titulo-anton vista__titulo">GUARDADOS</h1>
-      </header>
-      <Tejido />
-      <div className="vista__cuerpo">
-        {lugares.length === 0 ? (
-          <div className="vacio vacio--grande">
-            <Icono nombre="corazon" size={36} color="#1F8A8A" />
-            <p>Toca el corazón en un lugar para guardarlo aquí.</p>
-          </div>
-        ) : (
-          <div className="lista-guardados">
-            {lugares.map((l) => (
-              <button key={l.id} className="fila-lugar fila-lugar--clara" onClick={() => onAbrirLugar(l.id)}>
-                <ArteLugar tipo={l.arte} foto={l.foto} alt="" className="fila-lugar__arte" />
-                <span className="fila-lugar__texto">
-                  <strong>{l.nombre}</strong>
-                  <small>{l.frase}</small>
-                </span>
-                <span className="fila-lugar__dist">{distanciaTexto(l)}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-export function VistaHotel() {
-  return (
-    <section className="vista vista--hotel">
-      <div className="hotel-hero">
-        <video className="hotel-hero__cielo" src="/videos/portada.mp4" poster="/videos/portada-poster.jpg" autoPlay muted loop playsInline aria-hidden="true" />
-        <span className="hotel-hero__velo" aria-hidden="true" />
-        <img className="hotel-hero__logo" src="/marca/logo-blanco.png" alt="Findea" />
-      </div>
-      <div className="vista__cuerpo">
-        <h1 className="titulo-anton hotel__titulo">Fincas y quintas en el Llano</h1>
-        <p className="hotel__texto">Descansa en grande: fincas con piscina, zonas verdes y espacio para toda la familia. Escríbenos para reservar o para armar tu plan.</p>
-        <div className="hotel__acciones">
-          <a className="boton-whatsapp boton-whatsapp--grande" href={linkWhatsapp('Hola Findea, quiero información de las fincas.')} target="_blank" rel="noreferrer">
-            <Icono nombre="whatsapp" size={20} color="#0B2E17" grosor={2.2} />
-            Escribir por WhatsApp
-          </a>
-          <a className="boton-contorno-oscuro" href={HOTEL.instagram} target="_blank" rel="noreferrer">
-            <Icono nombre="instagram" size={18} grosor={2.2} />
-            Síguenos en Instagram
-          </a>
-        </div>
         <TarjetaExperiencia />
       </div>
     </section>

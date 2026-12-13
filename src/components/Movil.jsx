@@ -442,28 +442,3 @@ export function HojaLugares({ lugares, seleccionado, onSeleccionar, onAbrir, tot
     </section>
   );
 }
-
-const PESTANAS = [
-  { id: 'mapa', nombre: 'Mapa', icono: 'mapa' },
-  { id: 'planes', nombre: 'Planes', icono: 'ruta' },
-  { id: 'guardados', nombre: 'Guardados', icono: 'corazon' },
-  { id: 'hotel', nombre: 'Findea', icono: 'casa' },
-];
-
-export function BarraNavegacion({ vista, onVista }) {
-  return (
-    <nav className="nav" aria-label="Principal">
-      {PESTANAS.map((p) => (
-        <button
-          key={p.id}
-          className={`nav__item ${vista === p.id ? 'nav__item--activo' : ''}`}
-          aria-current={vista === p.id ? 'page' : undefined}
-          onClick={() => onVista(p.id)}
-        >
-          <Icono nombre={p.icono} size={22} />
-          {p.nombre}
-        </button>
-      ))}
-    </nav>
-  );
-}
