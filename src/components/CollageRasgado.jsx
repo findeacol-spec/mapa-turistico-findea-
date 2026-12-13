@@ -19,38 +19,38 @@ export const VIDEOS_BIENVENIDA = [
 ];
 
 // Forma de cada pedazo, en % de la pantalla y en el sentido del reloj.
-// Entre todos cubren la pantalla completa (como en la referencia): no queda ningún hueco verde.
-// El 1 es grande y queda debajo del centro; los demás se montan encima con su borde rasgado.
-// Se salen de la pantalla para que el borde rasgado solo se vea hacia adentro.
+// En el celular van en 2 columnas x 3 filas que se montan un poco con su borde rasgado:
+// entre todos cubren la pantalla completa (sin huecos verdes) y cada video se ve casi entero.
+// Se salen un poquito de la pantalla para que el borde rasgado solo se vea hacia adentro.
 const FORMAS = {
   vertical: [
-    [[-8, -8], [66, -8], [63, 8], [67, 20], [64, 34], [66, 48], [50, 50], [30, 47], [-8, 49]],
-    [[52, -8], [108, -8], [108, 30], [92, 28], [76, 26.5], [63, 21], [57, 10]],
-    [[-8, 21.5], [14, 20], [30, 23.5], [37, 32], [34, 42], [38, 50], [22, 54], [-8, 53]],
-    [[66, 25.5], [86, 27], [108, 25], [108, 62], [86, 64], [68, 62], [58, 54], [62, 44], [66, 35]],
-    [[-8, 52], [12, 50.5], [30, 53], [50, 49], [64, 52], [66, 58], [58, 66], [50, 75], [46, 86], [52, 108], [-8, 108]],
-    [[108, 58], [108, 108], [46, 108], [51, 95], [48, 83], [53, 72], [60, 62], [72, 59], [88, 62]],
+    [[-4, -4], [60, -4], [57, 7], [61, 17], [63, 27], [40, 28.5], [18, 25], [-4, 28]],
+    [[50, -4], [104, -4], [104, 30], [86, 29], [70, 30], [58, 27], [54, 10]],
+    [[-4, 23], [14, 21.5], [32, 25], [55, 24], [58, 36], [54, 48], [58, 60], [30, 62], [12, 59.5], [-4, 61]],
+    [[49, 24.5], [70, 26], [88, 24], [104, 25.5], [104, 62], [86, 64.5], [66, 63], [47, 64.5], [44, 50], [48, 37]],
+    [[-4, 59], [14, 57.5], [32, 60], [54, 57], [59, 66], [56, 80], [59, 104], [-4, 104]],
+    [[104, 58], [104, 104], [47, 104], [50, 90], [46, 76], [50, 62], [70, 59.5], [86, 61]],
   ],
   // En pantallas anchas (computador): tiras altas rasgadas, que le quedan mejor a los videos verticales.
   // Orden de izquierda a derecha: karts · Murad · cabalgata · Cielo y Sazón · coctel · Patio.
   horizontal: [
-    [[-8, -8], [21, -8], [18, 30], [22, 62], [19, 108], [-8, 108]],
-    [[33, -8], [54, -8], [51, 35], [55, 70], [52, 108], [32, 108], [34, 60], [31, 25]],
-    [[17, -8], [37, -8], [35, 40], [38, 75], [36, 108], [15, 108], [18, 62], [14, 30]],
-    [[49, -8], [70, -8], [67, 30], [71, 66], [68, 108], [48, 108], [51, 72], [47, 38]],
-    [[65, -8], [86, -8], [83, 40], [87, 70], [84, 108], [64, 108], [67, 64], [63, 28]],
-    [[81, -8], [108, -8], [108, 108], [80, 108], [83, 60], [79, 22]],
+    [[-4, -4], [21, -4], [18, 30], [22, 62], [19, 104], [-4, 104]],
+    [[33, -4], [54, -4], [51, 35], [55, 70], [52, 104], [32, 104], [34, 60], [31, 25]],
+    [[17, -4], [37, -4], [35, 40], [38, 75], [36, 104], [15, 104], [18, 62], [14, 30]],
+    [[49, -4], [70, -4], [67, 30], [71, 66], [68, 104], [48, 104], [51, 72], [47, 38]],
+    [[65, -4], [86, -4], [83, 40], [87, 70], [84, 104], [64, 104], [67, 64], [63, 28]],
+    [[81, -4], [104, -4], [104, 104], [80, 104], [83, 60], [79, 22]],
   ],
 };
 
 // Cómo llega cada pedazo al entrar (desde su lado) y cuánto queda girado
 const LLEGADA = [
-  { x: -30, y: -50, giro: -0.6 },
-  { x: 30, y: -50, giro: 1.4 },
-  { x: -60, y: 0, giro: 1.8 },
-  { x: 60, y: 0, giro: -1.6 },
-  { x: -30, y: 50, giro: 1 },
-  { x: 30, y: 50, giro: -1.4 },
+  { x: -30, y: -50, giro: -0.5 },
+  { x: 30, y: -50, giro: 0.8 },
+  { x: -60, y: 0, giro: 0.9 },
+  { x: 60, y: 0, giro: -0.8 },
+  { x: -30, y: 50, giro: 0.6 },
+  { x: 30, y: 50, giro: -0.7 },
 ];
 
 // Pantallas de referencia: el rasgado mide lo mismo en px en celular y en computador
@@ -87,7 +87,7 @@ function rasgar(puntos, [anchoRef, altoRef], semilla) {
     const nx = dy / largo;
     const ny = -dx / largo;
     // Un borde que queda fuera de la pantalla no se rasga: no se ve
-    const fuera = (x1 <= -6 && x2 <= -6) || (x1 >= 106 && x2 >= 106) || (y1 <= -6 && y2 <= -6) || (y1 >= 106 && y2 >= 106);
+    const fuera = (x1 <= -3 && x2 <= -3) || (x1 >= 103 && x2 >= 103) || (y1 <= -3 && y2 <= -3) || (y1 >= 103 && y2 >= 103);
     const pasos = fuera ? 1 : Math.min(140, Math.max(3, Math.round(largo / 6)));
     const ola = 1 / (45 + r() * 55);
     const ondita = 1 / (11 + r() * 9);
