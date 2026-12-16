@@ -195,10 +195,6 @@ export default function App() {
 
   return (
     <div className={`movil ${entro ? 'movil--entro' : ''}`}>
-      {/* Franjitas del color del mapa pegadas al borde de arriba y de abajo: Safari de iPhone
-          toma de aquí el color para la zona de la hora y la barra de abajo */}
-      <div className="movil__borde movil__borde--arriba" aria-hidden="true" />
-      <div className="movil__borde movil__borde--abajo" aria-hidden="true" />
       <section className="movil__mapa">
         <Mapa
           lugares={lugares}

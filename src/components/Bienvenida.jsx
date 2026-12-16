@@ -88,7 +88,7 @@ function MapaIlustrado({ capa }) {
   );
 
   return (
-    <svg className="intro__mapa" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className={`intro__mapa intro__mapa--${capa}`} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {capa === 'fondo' ? (
         <>
           <defs>

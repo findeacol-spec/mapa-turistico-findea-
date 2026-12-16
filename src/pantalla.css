@@ -1,0 +1,55 @@
+/* ═════════════════════════════════════════════════════════════
+   IPHONE: UNA SOLA PANTALLA, DE BORDE A BORDE
+   El mapa y la bienvenida siguen por detrás de la hora y de la barra de Safari.
+   Las medidas (--corrida, --alto-visible, --resto, --alto-pagina) las pone src/utils/pantalla.js.
+   Ojo: aquí no puede quedar nada "fixed" ni "sticky" pegado a los bordes; con eso Safari
+   vuelve a pintar las barras de un solo color.
+   ═════════════════════════════════════════════════════════════ */
+html.pantalla-completa, html.pantalla-completa body { height: auto; overflow: visible !important; overscroll-behavior: none; }
+html.pantalla-completa body { position: relative; height: var(--alto-pagina); }
+
+/* ─── Mapa: ocupa toda la página; los botones y tarjetas, la parte que se ve ─── */
+html.pantalla-completa .movil { position: absolute; inset: 0 0 auto 0; height: var(--alto-pagina); }
+html.pantalla-completa .movil__mapa { top: var(--corrida); bottom: auto; height: var(--alto-visible); }
+html.pantalla-completa .movil__mapa .mapa.maplibregl-map { top: calc(-1 * var(--corrida)); bottom: calc(-1 * var(--resto)); }
+html.pantalla-completa .mapa .maplibregl-ctrl-bottom-right { bottom: var(--resto); }
+
+/* ─── Lo que tapa toda la pantalla también llega hasta los bordes; por dentro se respeta lo que se ve ─── */
+html.pantalla-completa .vista,
+html.pantalla-completa .ficha,
+html.pantalla-completa .visor,
+html.pantalla-completa .popup-ubi {
+  --arriba: calc(var(--corrida) + env(safe-area-inset-top, 0px));
+  --abajo: calc(var(--resto) + env(safe-area-inset-bottom, 0px));
+}
+html.pantalla-completa .ficha { position: absolute; }
+html.pantalla-completa .ficha__hero { height: calc(340px + var(--corrida)); }
+html.pantalla-completa .popup-ubi {
+  top: calc(-1 * var(--corrida)); bottom: calc(-1 * var(--resto));
+  padding-top: calc(24px + var(--corrida)); padding-bottom: calc(24px + var(--resto));
+}
+html.pantalla-completa .visor { position: absolute; inset: 0 0 auto 0; height: var(--alto-pagina); }
+html.pantalla-completa .visor__pista {
+  --abajo: env(safe-area-inset-bottom, 0px);
+  position: absolute; left: 0; right: 0; top: var(--corrida); height: var(--alto-visible);
+}
+html.pantalla-completa .visor__flecha { top: calc(var(--corrida) + var(--alto-visible) / 2); }
+
+/* ─── Bienvenida: el collage llena todo; la brújula, las rutas y el botón quedan donde estaban ─── */
+html.pantalla-completa .intro {
+  position: absolute; inset: 0 0 auto 0; height: var(--alto-pagina);
+  padding: var(--corrida) 0 var(--resto);
+}
+html.pantalla-completa .intro__escena { transform-origin: 50% calc(var(--corrida) + var(--alto-visible) * 0.46); }
+html.pantalla-completa .intro__mapa--encima { top: var(--corrida); bottom: auto; height: var(--alto-visible); overflow: visible; }
+html.pantalla-completa .intro .intro__vineta {
+  background:
+    radial-gradient(
+      ellipse 62% calc(var(--alto-visible) * 0.37) at 50% calc(var(--corrida) + var(--alto-visible) * 0.52),
+      rgba(13, 40, 27, 0.9) 0%, rgba(13, 40, 27, 0.72) 38%, rgba(13, 40, 27, 0.28) 72%, rgba(13, 40, 27, 0) 100%
+    ),
+    linear-gradient(to bottom, rgba(4, 12, 8, 0.35) 0%, rgba(4, 12, 8, 0) 14%, rgba(4, 12, 8, 0) 82%, rgba(4, 12, 8, 0.45) 100%);
+}
+html.pantalla-completa .intro__entrar {
+  position: absolute; bottom: calc(var(--resto) + env(safe-area-inset-bottom, 0px) + 40px);
+}

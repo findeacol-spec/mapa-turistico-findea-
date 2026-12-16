@@ -700,24 +700,10 @@ body, button, input { font-family: var(--sans); }
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
 }
 
-/* ─── Celular: el mapa de borde a borde, con "humo" suave arriba (hora) y abajo (barra de Safari) ───
-   Safari pinta esas barras con el color del mapa; este humo funde el mapa con ellas */
+/* ─── Celular: el mapa solo, de borde a borde (en iPhone, ver pantalla.css) ─── */
 .movil { background: #D4EACD; }
-.movil::before, .movil::after {
-  content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none;
-}
-.movil::before {
-  top: 0; height: calc(var(--arriba) + 64px);
-  background: linear-gradient(180deg, rgba(212, 234, 205, 0.96) 0%, rgba(212, 234, 205, 0.6) 40%, rgba(212, 234, 205, 0) 100%);
-}
-.movil::after {
-  bottom: 0; height: calc(var(--abajo) + 56px);
-  background: linear-gradient(0deg, rgba(212, 234, 205, 0.96) 0%, rgba(212, 234, 205, 0.55) 45%, rgba(212, 234, 205, 0) 100%);
-}
-/* franjitas sólidas en el borde (Safari de iPhone toma su color para las barras del navegador) */
-.movil__borde { position: fixed; left: 0; right: 0; height: 6px; background-color: #D4EACD; z-index: 2; }
-.movil__borde--arriba { top: 0; }
-.movil__borde--abajo { bottom: 0; }
+/* los créditos del mapa quedan detrás de la tarjeta de abajo, sin asomarse por debajo */
+.movil .mapa .maplibregl-ctrl-bottom-right { margin-bottom: 18px; }
 
 /* ─── Ventana "Activar ubicación" (sale una sola vez) ─── */
 .popup-ubi {

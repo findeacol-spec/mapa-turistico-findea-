@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icono from './Icono.jsx';
 
 // ─────────────────────────────────────────────────────────────
@@ -90,7 +91,8 @@ function Visor({ items, inicio, onCerrar, nombre }) {
     }
   };
 
-  return (
+  // Va directo en la página (no dentro de la ficha) para que tape toda la pantalla
+  return createPortal(
     <div className="visor" role="dialog" aria-modal="true" aria-label={`Fotos y videos de ${nombre}`}>
       <div className="visor__barra">
         <button className="visor__cerrar" aria-label="Cerrar" onClick={onCerrar}>
@@ -147,7 +149,8 @@ function Visor({ items, inicio, onCerrar, nombre }) {
       <span className="visor__contador" aria-live="polite">
         {actual + 1} / {items.length}
       </span>
-    </div>
+    </div>,
+    document.body
   );
 }
 

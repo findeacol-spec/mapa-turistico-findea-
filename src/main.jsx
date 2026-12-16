@@ -18,11 +18,15 @@ import '@fontsource/playfair-display/400-italic.css';
 import '@fontsource/playfair-display/500-italic.css';
 import { lazy, Suspense } from 'react';
 import Bienvenida from './components/Bienvenida.jsx';
+import { iniciarPantallaCompleta } from './utils/pantalla.js';
 // El mapa (pesado) carga aparte: así la bienvenida sale al instante
 const App = lazy(() => import('./App.jsx'));
 import './styles.css';
 import './bienvenida.css'; // animaciones de la pantalla de bienvenida
 import './findea.css'; // capa de marca Findea y animaciones extra
+import './pantalla.css'; // iPhone: de borde a borde, detrás de las barras de Safari
+
+iniciarPantallaCompleta();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { HOTEL, LUGARES } from '../data/lugares.js';
 import { iconoSvg } from './Icono.jsx';
 import { pedirUbicacion, alCambiarUbicacion, ubicacionActual } from '../utils/helpers.js';
+import { margenesPantalla } from '../utils/pantalla.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ArteLugar } from './Ilustraciones.jsx';
 
@@ -221,8 +222,11 @@ function limitesDe(puntos) {
 
 // Si la pantalla es baja (celular con barras del navegador), reduce el margen
 // para que siempre quede espacio para el mapa y el encuadre no falle.
+// En iPhone el mapa sigue por detrás de las barras de Safari: ese pedazo también cuenta como margen.
 function paddingSeguro(m, p) {
-  const { clientWidth: ancho, clientHeight: alto } = m.getContainer();
+  const { clientWidth: ancho, clientHeight } = m.getContainer();
+  const oculto = margenesPantalla();
+  const alto = clientHeight - oculto.arriba - oculto.abajo;
   const r = { ...p };
   const libreV = Math.max(alto - 90, 0);
   if (r.top + r.bottom > libreV) {
@@ -236,8 +240,15 @@ function paddingSeguro(m, p) {
     r.left = Math.floor(r.left * f);
     r.right = Math.floor(r.right * f);
   }
+  r.top += oculto.arriba;
+  r.bottom += oculto.abajo;
   return r;
 }
+// Corrimiento para que un punto quede en el centro de la parte del mapa que se ve
+const alCentroVisible = () => {
+  const { arriba, abajo } = margenesPantalla();
+  return [0, (arriba - abajo) / 2];
+};
 
 // El nombre va siempre a la derecha del pin (como el del hotel).
 // Si choca con el nombre de otro pin, se corre un poco hacia arriba o hacia abajo
@@ -589,7 +600,7 @@ export function cambiarPerspectiva(m) {
   m.easeTo({ pitch: m.getPitch() > 5 ? 0 : INCLINACION, duration: 900 });
 }
 export function irAlHotel(m) {
-  m?.flyTo({ center: HOTEL.coords, zoom: 13, duration: 900 });
+  m?.flyTo({ center: HOTEL.coords, zoom: 13, offset: alCentroVisible(), duration: 900 });
 }
 
 let marcadorUsuario = null;
@@ -611,7 +622,9 @@ function encuadrarUsuario(m, p, padding) {
   const [hlng, hlat] = HOTEL.coords;
   const km = Math.hypot((lng - hlng) * 111 * Math.cos((lat * Math.PI) / 180), (lat - hlat) * 111);
   if (km > 600) return; // muy lejos (otro país): no se mueve el mapa del Llano
-  if (km < 25) m.easeTo({ center: p, zoom: 13.5, padding, duration: 1200 });
+  // Con offset y no con padding: el padding se le queda pegado al mapa y después no puede encuadrar las rutas
+  const offset = [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2];
+  if (km < 25) m.easeTo({ center: p, zoom: 13.5, offset, duration: 1200 });
   else m.fitBounds(limitesDe([p, HOTEL.coords]), { padding, maxZoom: 12, duration: 1400 });
 }
 // Muestra el punto azul de "estás aquí" cada vez que se conoce la ubicación.
@@ -635,5 +648,5 @@ export async function irAMiUbicacion(m) {
   if (!p) window.dispatchEvent(new Event('findea:ayuda-ubicacion'));
   if (!m || !p) return;
   ponerMarcadorUsuario(m, p);
-  m.flyTo({ center: p, zoom: 14, duration: 900 });
+  m.flyTo({ center: p, zoom: 14, offset: alCentroVisible(), duration: 900 });
 }
